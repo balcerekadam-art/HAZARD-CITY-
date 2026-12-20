@@ -75,15 +75,24 @@ export function vehicleBounds(v,length,width,pad=0) {
 }
 export const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
-// Cruise along the route, plus a bounded lateral shift towards its roadside.
-export function shiftedPose(route,s,lateral=0){
+// Offset from the route; steering follows the tangent of a distance-based S-curve.
+export function shiftedPose(route,s,lateral=0,slope=0){
   const pos=sampleRoute(route,s);
-  return {...pos,x:pos.x-Math.sin(pos.angle)*lateral,y:pos.y+Math.cos(pos.angle)*lateral};
+  return {...pos,x:pos.x-Math.sin(pos.angle)*lateral,y:pos.y+Math.cos(pos.angle)*lateral,angle:pos.angle+Math.atan(slope)};
+}
+// A manoeuvre only advances with forward route travel, never with elapsed time.
+function manoeuvrePose(car,d,plan=car.manoeuvre){
+  if(!plan)return {...shiftedPose(car.route,car.s+d,car.lateral),lateral:car.lateral};
+  const u=Math.min(1,(plan.progress+d)/plan.distance),change=plan.to-plan.from;
+  const lateral=plan.from+change*u*u*(3-2*u);
+  const slope=change*6*u*(1-u)/plan.distance;
+  return {...shiftedPose(car.route,car.s+d,lateral,slope),lateral};
 }
 export function approachDetected(car,player,emergency,settings){
   if(!settings||!emergency?.beacons||!emergency?.siren||player.destroyed)return false;
   const speed=player.speed||0;if(Math.abs(speed)<settings.minimumApproachSpeed)return false;
-  const ux=Math.cos(car.angle),uy=Math.sin(car.angle);
+  const heading=car.route?sampleRoute(car.route,car.s).angle:car.angle;
+  const ux=Math.cos(heading),uy=Math.sin(heading);
   const dx=player.x-car.x,dy=player.y-car.y,along=dx*ux+dy*uy,lateral=Math.abs(-dx*uy+dy*ux);
   if(Math.hypot(dx,dy)>settings.range||lateral>settings.lateralTolerance)return false;
   const playerDirection=(Math.cos(player.angle)*ux+Math.sin(player.angle)*uy)*Math.sign(speed);
@@ -98,12 +107,12 @@ export class TrafficSimulation{
     this.cars=config.civilianVehicles.map(def=>{
       const route=this.routes.get(def.route);if(!route)throw new Error('Unknown civilian route '+def.route);
       const s=def.offset*route.length,dim=DIMENSIONS[def.kind]||DIMENSIONS.compact;
-      return {...def,...dim,maxSpeed:def.speed,route,s,speed:0,waiting:'clear',lateral:0,awareness:0,yieldHold:0,yielding:false,
+      return {...def,...dim,maxSpeed:def.speed,route,s,speed:0,waiting:'clear',lateral:0,manoeuvre:null,vx:0,vy:0,awareness:0,yieldHold:0,yielding:false,
         behaviour:def.behaviour||'average',...sampleRoute(route,s)};
     });
   }
   get obstacles(){return this.cars.map(c=>vehicleBounds(c,c.length,c.width));}
-  get collisionBodies(){return this.cars.map(c=>({pose:c,length:c.length,width:c.width,vx:Math.cos(c.angle)*c.speed,vy:Math.sin(c.angle)*c.speed,id:c.id}));}
+  get collisionBodies(){return this.cars.map(c=>({pose:c,length:c.length,width:c.width,vx:c.vx,vy:c.vy,id:c.id}));}
   step(dt,player,playerConfig,emergency={beacons:false,siren:false}) {
     this.time+=dt;
     const playerBox=vehicleBounds(player,playerConfig.length,playerConfig.width,1);
@@ -112,24 +121,31 @@ export class TrafficSimulation{
     for(let i=0;i<this.cars.length;i++){
       const c=this.cars[i],route=c.route,settings=this.config.yielding;
       const occupied=b=>overlaps(b,playerBox)||boxes.some((o,j)=>j!==i&&overlaps(b,o));
-      const safeShift=(pose,offset)=>!occupied(vehicleBounds(pose,c.length,c.width))&&(!offset||!this.map||!collides(pose,c,this.map.world,this.staticObstacles));
+      const safePose=pose=>!occupied(vehicleBounds(pose,c.length,c.width))&&(!pose.lateral||!this.map||!collides(pose,c,this.map.world,this.staticObstacles));
       const base=sampleRoute(route,c.s);
+      const aheadToStop=Math.min(...route.stops.map(stop=>mod(stop.s-c.s,route.length)));
       const awayFromJunction=!settings||this.config.intersections.every(j=>Math.hypot(base.x-j.x,base.y-j.y)>settings.junctionBuffer);
       if(settings){
         const sees=approachDetected(c,player,emergency,settings);
         const delay=settings.reactions[c.behaviour]??settings.reactions.average;
         if(sees){c.awareness=Math.min(delay,c.awareness+dt);if(c.awareness>=delay)c.yieldHold=settings.holdSeconds;}
         else{c.awareness=0;c.yieldHold=Math.max(0,c.yieldHold-dt);}
-        // Never initiate a manoeuvre in a junction. Complete a safe lane return after passage.
         c.yielding=c.yieldHold>0&&awayFromJunction;
-        const target=c.yielding&&c.behaviour!=='panicked'?settings.shift:0;
-        const nextLateral=approach(c.lateral,target,settings.shiftRate*dt);
-        if(nextLateral!==c.lateral){
-          const shifted=shiftedPose(route,c.s,nextLateral);
-          if(safeShift(shifted,nextLateral)){
-            c.lateral=nextLateral;Object.assign(c,shifted);
-            boxes[i]=vehicleBounds(c,c.length,c.width);
+        // Reserve room to both pull over and straighten up before the next junction.
+        const span=settings.manoeuvreDistance??60;
+        const canStartOut=awayFromJunction&&aheadToStop>2*span+24;
+        const canStayOut=awayFromJunction&&aheadToStop>span+20;
+        const wantsOut=c.yielding&&c.behaviour!=='panicked'&&(c.lateral>0?canStayOut:canStartOut);
+        const target=wantsOut?settings.shift:0;
+        if(!c.manoeuvre&&Math.abs(target-c.lateral)>1e-4){
+          const plan={from:c.lateral,to:target,progress:0,distance:span};
+          // Look at the whole proposed curved path first. A blocked shoulder
+          // causes slowing in lane, not sideways clipping or a forced turn.
+          let clear=true;
+          for(let d=0;d<=span;d+=3){
+            if(!safePose(manoeuvrePose(c,d,plan))){clear=false;break;}
           }
+          if(clear&&safePose(manoeuvrePose(c,span,plan)))c.manoeuvre=plan;
         }
       }
       let limit=Infinity,reason='clear';
@@ -140,27 +156,36 @@ export class TrafficSimulation{
           limit=Math.max(0,ahead-.15);reason='signal';
         }
       }
-      // Look along the actual path rather than merely ahead of the current heading.
+      // An offset car that cannot rejoin yet must wait before the junction.
+      if(settings&&c.lateral>0&&!c.manoeuvre&&aheadToStop<=settings.manoeuvreDistance+20){
+        limit=Math.min(limit,Math.max(0,aheadToStop-8));reason='traffic';
+      }
+      // Look along the actual curved path rather than merely ahead of the current heading.
       for(let d=0;d<=horizon+5;d+=5){
-        const pose=shiftedPose(route,c.s+d,c.lateral);
-        if(occupied(vehicleBounds(pose,c.length,c.width,GAP))){
+        const pose=manoeuvrePose(c,d);
+        if(occupied(vehicleBounds(pose,c.length,c.width,GAP))||(pose.lateral&&this.map&&collides(pose,c,this.map.world,this.staticObstacles))){
           if(d<limit){limit=Math.max(0,d-5);reason='traffic';}
           break;
         }
       }
-      const yieldLimit=c.yielding?(c.behaviour==='panicked'?0:settings.slowSpeed):Infinity;
+      const yieldLimit=c.manoeuvre?settings.manoeuvreSpeed:(c.yielding?(c.behaviour==='panicked'?0:settings.slowSpeed):Infinity);
       const target=Math.min(c.maxSpeed,yieldLimit,Number.isFinite(limit)?Math.sqrt(2*BRAKE*limit):Infinity);
       c.speed=approach(c.speed,target,(target<c.speed?BRAKE:ACCEL)*dt);
       const travel=Math.min(c.speed*dt,limit);
-      const nextS=mod(c.s+travel,route.length),next=shiftedPose(route,nextS,c.lateral);
+      const nextS=mod(c.s+travel,route.length),next=manoeuvrePose(c,travel);
       const nextBox=vehicleBounds(next,c.length,c.width);
-      if(!safeShift(next,c.lateral)){c.speed=0;c.waiting='traffic';continue;}
-      Object.assign(c,next,{s:nextS,waiting:reason==='clear'&&c.yielding?'yielding':reason});
+      if(!safePose(next)){c.speed=0;c.vx=0;c.vy=0;c.waiting='traffic';continue;}
+      const vx=(next.x-c.x)/dt,vy=(next.y-c.y)/dt;
+      Object.assign(c,next,{s:nextS,vx,vy,waiting:reason==='clear'&&(c.yielding||c.manoeuvre)?'yielding':reason});
+      if(c.manoeuvre){
+        c.manoeuvre.progress+=travel;
+        if(c.manoeuvre.progress>=c.manoeuvre.distance)c.manoeuvre=null;
+      }
       if(travel+1e-6<c.speed*dt)c.speed=0;
       boxes[i]=nextBox;
     }
   }
   snapshot(){
-    return this.cars.map(c=>({id:c.id,x:c.x,y:c.y,angle:c.angle,speed:c.speed,waiting:c.waiting,s:c.s,route:c.route.id,behaviour:c.behaviour,lateral:c.lateral,yielding:c.yielding}));
+    return this.cars.map(c=>({id:c.id,x:c.x,y:c.y,angle:c.angle,speed:c.speed,waiting:c.waiting,s:c.s,route:c.route.id,behaviour:c.behaviour,lateral:c.lateral,yielding:c.yielding,manoeuvring:!!c.manoeuvre}));
   }
 }

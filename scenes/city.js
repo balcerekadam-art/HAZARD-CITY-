@@ -1,7 +1,7 @@
 import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js';
 import {TrafficSimulation,signalState} from '../engine/traffic.js';
 import {createMinimap} from '../engine/minimap.js';
-import {createTrafficVisuals,createBeaconVisual,createImpactVisual} from './traffic-visuals.js';
+import {createTrafficVisuals,createBeaconVisual,createImpactVisual,fitVehicleSprite} from './traffic-visuals.js';
 
 // All styling here is deliberately provisional. Collision dimensions come from map data.
 const hex = value => Number.parseInt(value.replace('#',''),16);
@@ -67,6 +67,13 @@ function drawMap(scene,map){
     g.fillStyle(0x71835c,.65).fillCircle(x-7,y-7,7);
   }
   for(const p of map.parkedCars){
+    const key='vehicle-art-'+p.kind;
+    if(scene.textures.exists(key)){
+      const horizontal=p.w>p.h;
+      const sprite=scene.add.image(p.x+p.w/2,p.y+p.h/2,key).setRotation(horizontal?0:Math.PI/2).setDepth(1);
+      fitVehicleSprite(sprite,Math.max(p.w,p.h),Math.min(p.w,p.h));
+      continue;
+    }
     g.fillStyle(0x171d1e,.5).fillRoundedRect(p.x+3,p.y+4,p.w,p.h,4);
     g.fillStyle(hex(p.colour)).fillRoundedRect(p.x,p.y,p.w,p.h,4);
     if(p.w>p.h){
@@ -100,7 +107,8 @@ function makeTruck(scene,config){
 export class CityScene extends Phaser.Scene{
   constructor(map,input,traffic,emergency){super('CITY');this.map=map;this.controls=input;this.config=map.vehicle;this.obstacles=obstacleList(map);this.trafficConfig=traffic;this.emergency=emergency;}
   preload(){
-    if(this.config.sprite)this.load.image('approved-fire-engine',this.config.sprite);
+    if(this.config.sprite)this.load.image('experimental-fire-engine',this.config.sprite);
+    for(const [kind,path] of Object.entries(this.trafficConfig.sprites??{}))this.load.image('vehicle-art-'+kind,path);
   }
   create(){
     this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;
@@ -111,9 +119,9 @@ export class CityScene extends Phaser.Scene{
     this.beaconVisual=createBeaconVisual(this,this.config);
     this.collisionVisual=createImpactVisual(this,this.config);
     this.drawMinimap=createMinimap(this.map,this.trafficConfig);
-    const approved=this.textures.exists('approved-fire-engine');
-    this.truck=this.add.image(this.v.x,this.v.y,approved?'approved-fire-engine':'placeholder-fire-engine').setDepth(10);
-    if(approved)this.truck.setDisplaySize(this.config.length,this.config.width);
+    const hasArtwork=this.textures.exists('experimental-fire-engine');
+    this.truck=this.add.image(this.v.x,this.v.y,hasArtwork?'experimental-fire-engine':'placeholder-fire-engine').setDepth(10);
+    if(hasArtwork)fitVehicleSprite(this.truck,this.config.length,this.config.width);
     this.cameras.main.setBounds(0,0,this.map.world.width,this.map.world.height);
     const fitCamera = () => {
       const {width,height}=this.scale.gameSize;
@@ -130,7 +138,7 @@ export class CityScene extends Phaser.Scene{
   }
   resetVehicle(){
     if(!this.ready)return;
-    this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);this.emergency.setDisabled(false);this.emergency.reset();this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);this.cameras.main.centerOn(this.v.x,this.v.y);this.renderHud();
+    this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);this.emergency.setDisabled(false);this.emergency.reset();this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);this.cameras.main.centerOn(this.v.x,this.v.y);this.trafficVisuals(this.traffic);this.renderHud();
   }
   update(_time,delta){
     if(!this.ready)return;

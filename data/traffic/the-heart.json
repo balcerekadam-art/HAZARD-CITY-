@@ -225,7 +225,6 @@
     "lateralTolerance": 92,
     "minimumApproachSpeed": 15,
     "shift": 18,
-    "shiftRate": 20,
     "junctionBuffer": 128,
     "holdSeconds": 1.4,
     "slowSpeed": 28,
@@ -234,6 +233,13 @@
       "average": 0.9,
       "distracted": 2.8,
       "panicked": 1.2
-    }
+    },
+    "manoeuvreDistance": 60,
+    "manoeuvreSpeed": 36
+  },
+  "sprites": {
+    "compact": "assets/vehicles/maluch.png",
+    "estate": "assets/vehicles/polonez.png",
+    "van": "assets/vehicles/zuk.png"
   }
 }

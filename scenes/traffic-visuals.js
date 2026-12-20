@@ -1,9 +1,19 @@
-// Temporary original car and traffic-light sprites, isolated from the simulation.
+// Experimental vehicle artwork and original provisional traffic lights, isolated from simulation.
 import {signalState} from '../engine/traffic.js';
 const hex=v=>Number.parseInt(v.replace('#',''),16);
+// Keep the art's proportions while bounding the displayed sprite to the existing collision body.
+export function fitVehicleSprite(sprite,length,width){
+  return sprite.setScale(Math.min(length/sprite.width,width/sprite.height));
+}
 export function createTrafficVisuals(scene,simulation){
   const sprites=new Map();
   for(const car of simulation.cars){
+    const keyArt='vehicle-art-'+car.kind;
+    if(scene.textures.exists(keyArt)){
+      const sprite=scene.add.image(car.x,car.y,keyArt).setRotation(car.angle).setDepth(5);
+      sprites.set(car.id,fitVehicleSprite(sprite,car.length,car.width));
+      continue;
+    }
     const l=car.length,w=car.width,x=4,y=4,g=scene.make.graphics({x:0,y:0,add:false});
     g.fillStyle(0x171d1e,.42).fillRoundedRect(x+3,y+3,l,w,4);
     g.fillStyle(0x191d1f);
@@ -52,7 +62,7 @@ export function createBeaconVisual(scene,config){
     flash.clear();
     if(!on)return;
     flash.setPosition(vehicle.x,vehicle.y).setRotation(vehicle.angle);
-    const side=Math.floor(time/.19)%2?1:-1,x=config.length*.13,y=side*config.width*.3;
+    const side=Math.floor(time/.19)%2?1:-1,x=config.length*(config.beaconPosition?.x??.13),y=side*config.width*(config.beaconPosition?.y??.30);
     flash.fillStyle(0x3c9bff,.18).fillCircle(x,y,21);
     flash.fillStyle(0x51b9ff,.4).fillCircle(x,y,11);
     flash.fillStyle(0x87daff,1).fillRoundedRect(x-4,y-4,8,8,2);

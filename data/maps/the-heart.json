@@ -1,6 +1,6 @@
 {
   "id": "the-heart-test-01",
-  "name": "THE HEART \u2014 Driving Range",
+  "name": "THE HEART — Driving Range",
   "experimental": true,
   "world": {
     "width": 2200,
@@ -23,7 +23,11 @@
     "drag": 47,
     "handbrake": 400,
     "steeringRate": 2.45,
-    "sprite": null,
+    "sprite": "assets/vehicles/star.png",
+    "beaconPosition": {
+      "x": 0.32,
+      "y": 0.19
+    },
     "impact": {
       "minImpact": 25,
       "damageScale": 0.0015,
@@ -394,42 +398,48 @@
       "y": 790,
       "w": 24,
       "h": 43,
-      "colour": "#c4b96e"
+      "colour": "#c4b96e",
+      "kind": "compact"
     },
     {
       "x": 767,
       "y": 790,
       "w": 24,
       "h": 43,
-      "colour": "#67898a"
+      "colour": "#67898a",
+      "kind": "estate"
     },
     {
       "x": 1535,
       "y": 780,
       "w": 42,
       "h": 24,
-      "colour": "#b3b7a8"
+      "colour": "#b3b7a8",
+      "kind": "van"
     },
     {
       "x": 1590,
       "y": 780,
       "w": 42,
       "h": 24,
-      "colour": "#a26754"
+      "colour": "#a26754",
+      "kind": "compact"
     },
     {
       "x": 845,
       "y": 1030,
       "w": 42,
       "h": 24,
-      "colour": "#918cba"
+      "colour": "#918cba",
+      "kind": "estate"
     },
     {
       "x": 900,
       "y": 1030,
       "w": 42,
       "h": 24,
-      "colour": "#b5b4a1"
+      "colour": "#b5b4a1",
+      "kind": "compact"
     }
   ],
   "streetNames": [

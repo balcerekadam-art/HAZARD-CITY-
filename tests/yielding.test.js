@@ -35,9 +35,9 @@ test('both beacons and siren required, direction and distance checked',()=>{
 test('attentive driver moves gradually to roadside and slows, then returns safely',()=>{
   const {sim,c}=one();follow(sim,c,.2);assert.equal(c.lateral,0);
   follow(sim,c,.7);assert.ok(c.lateral>0&&c.lateral<traffic.yielding.shift);
-  follow(sim,c,1);assert.ok(c.lateral>=15&&c.speed<=traffic.yielding.slowSpeed+.1);
+  follow(sim,c,1.45);assert.ok(c.lateral>=17.9&&c.speed<=traffic.yielding.slowSpeed+.1);
   assert.equal(c.yielding,true);
-  follow(sim,c,2.7,{beacons:false,siren:false});assert.ok(c.lateral<.1&&c.yielding===false);
+  follow(sim,c,3.8,{beacons:false,siren:false});assert.ok(c.lateral<.1&&c.yielding===false);
 });
 test('different driver types respond at different speeds; panicked driver brakes instead',()=>{
   const a=one('attentive'),b=one('distracted'),p=one('panicked');
@@ -59,4 +59,41 @@ test('driver cannot begin a lateral shift inside a junction',()=>{
   // Park the emergency vehicle behind while preserving its approach vector in test input.
   for(let i=0;i<60;i++)sim.step(1/120,behind(c,70),map.vehicle,active);
   assert.equal(c.lateral,0);
+});
+
+test('roadside and return manoeuvres steer along the path of forward motion',()=>{
+  const {sim,c}=one();let outward=false,inward=false,travelled=0;
+  let previous={...c};
+  for(let i=0;i<850;i++){
+    const player=behind(c);
+    sim.step(1/120,player,map.vehicle,i<300?active:{beacons:false,siren:false});
+    const dx=c.x-previous.x,dy=c.y-previous.y,shift=c.lateral-previous.lateral;
+    const base=sampleRoute(c.route,c.s);
+    if(Math.abs(shift)>1e-5){
+      const forward=dx*Math.cos(base.angle)+dy*Math.sin(base.angle);
+      assert.ok(forward>0,'lateral movement requires forward travel');
+      const heading=Math.atan2(dy,dx);
+      assert.ok(Math.cos(heading-c.angle)>.999,'car points in actual direction of travel');
+      assert.ok(Math.abs(Math.atan2(Math.sin(c.angle-base.angle),Math.cos(c.angle-base.angle)))<.5,'bounded steering angle');
+      if(shift>0){outward=true;travelled+=forward;}else inward=true;
+    }
+    previous={...c};
+  }
+  assert.ok(outward&&inward,'both manoeuvres executed');
+  assert.ok(travelled>50,'forward distance during pull-over');
+  assert.ok(c.lateral<.01);
+});
+test('a stopped car cannot drift sideways or rotate on the spot midway through a manoeuvre',()=>{
+  const {sim,c}=one();follow(sim,c,.85);
+  assert.ok(c.manoeuvre&&c.lateral>0&&c.lateral<traffic.yielding.shift);
+  c.speed=0;
+  const base=sampleRoute(c.route,c.s),box=vehicleBounds(c,c.length,c.width);
+  // A vehicle immediately ahead occupies the safety gap, but not the current body.
+  const forwardHalf=Math.abs(Math.cos(base.angle))>.8?box.w/2:box.h/2;
+  const p={x:c.x+Math.cos(base.angle)*(forwardHalf+map.vehicle.length/2+3),
+    y:c.y+Math.sin(base.angle)*(forwardHalf+map.vehicle.length/2+3),angle:base.angle,speed:0};
+  const before={x:c.x,y:c.y,angle:c.angle,lateral:c.lateral,s:c.s};
+  for(let i=0;i<120;i++)sim.step(1/120,p,map.vehicle,active);
+  assert.deepEqual({x:c.x,y:c.y,angle:c.angle,lateral:c.lateral,s:c.s},before);
+  assert.equal(c.speed,0);assert.equal(c.vx,0);assert.equal(c.vy,0);
 });
