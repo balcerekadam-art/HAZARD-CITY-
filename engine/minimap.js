@@ -1,0 +1,19 @@
+export function createMinimap(map,traffic){
+  const canvas=document.getElementById('minimap'),ctx=canvas.getContext('2d');
+  const w=canvas.width,h=canvas.height,sx=w/map.world.width,sy=h/map.world.height;
+  const background=document.createElement('canvas');background.width=w;background.height=h;
+  const b=background.getContext('2d');
+  b.fillStyle='#374539';b.fillRect(0,0,w,h);
+  for(const road of map.roads){b.fillStyle=road.kind==='yard'?'#777b72':'#81888a';b.fillRect(road.x*sx,road.y*sy,road.w*sx,road.h*sy);}
+  for(const block of map.blocks){b.fillStyle=block.kind==='station'?'#e26e51':'#242c2d';b.fillRect(block.x*sx,block.y*sy,block.w*sx,block.h*sy);}
+  return (vehicle,cars,camera)=>{
+    ctx.drawImage(background,0,0);
+    ctx.strokeStyle='#e7e2cc88';ctx.lineWidth=1;
+    const view=camera.worldView;ctx.strokeRect(view.x*sx,view.y*sy,view.width*sx,view.height*sy);
+    ctx.fillStyle='#b7cbd0';
+    for(const car of cars){ctx.fillRect(car.x*sx-1,car.y*sy-1,2.5,2.5);}
+    ctx.save();ctx.translate(vehicle.x*sx,vehicle.y*sy);ctx.rotate(vehicle.angle);
+    ctx.fillStyle='#ffba75';ctx.strokeStyle='#182022';ctx.lineWidth=1.1;
+    ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-4);ctx.lineTo(-2,0);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  };
+}

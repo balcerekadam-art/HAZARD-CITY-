@@ -27,3 +27,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 @media(max-width:720px){.topbar{height:50px;padding:6px 10px}.brand strong{font-size:16px}.brand small{font-size:8px}.location{font-size:10px}.location small{display:none}.reset{padding:7px 9px}.reset kbd{display:none}.controls{padding:9px 8px;gap:6px}.control-guide{display:none}.control-group{gap:5px}.control-group button{min-width:54px;height:60px}.control-group button small{font-size:8px}.game-hud{top:8px;left:8px}#status{font-size:11px;padding:8px}.speed #speed{font-size:22px}}
 @media(max-width:390px){.location{display:none}.control-group button{min-width:50px}.control-group{gap:4px}}
 @media(max-height:500px) and (orientation:landscape){.topbar{height:42px}.controls{padding:5px 12px}.control-group button{height:45px;min-width:70px;gap:2px}.control-group button span{font-size:17px}.brand strong{font-size:17px}.game-hud{top:6px;left:6px}}
+
+.minimap-panel{position:absolute;top:14px;right:14px;padding:4px;background:#161b1de8;border:1px solid #6b747078;border-radius:6px;box-shadow:0 3px 12px #0005;pointer-events:none}
+#minimap{display:block;width:174px;height:auto;aspect-ratio:220/160;border-radius:3px}
+.emergency-panel{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:5px;border:1px solid #676f7388;background:#181e21e8;border-radius:8px;box-shadow:0 3px 10px #0005}
+.emergency-panel button{display:flex;gap:6px;align-items:center;font-size:10px;font-weight:700;letter-spacing:.55px;padding:11px 9px;white-space:nowrap}
+.emergency-panel kbd{font-size:10px;color:#a6aeaf;border:1px solid #657074;padding:1px 5px;border-radius:3px}
+.beacon-lamp{width:9px;height:9px;background:#385567;border:1px solid #798b95;border-radius:3px}
+.siren-lamp{font-size:17px;line-height:10px;color:#a6aeaf}
+.emergency-panel button.on{background:#244b64;border-color:#76bce1;color:white}
+.emergency-panel button.on .beacon-lamp{background:#7dd6ff;box-shadow:0 0 8px #61baff}
+.emergency-panel button.on .siren-lamp{color:#8edbff}
+@media(max-width:720px){.minimap-panel{top:60px;right:8px;padding:3px}#minimap{width:112px}.emergency-panel{bottom:8px}.emergency-panel button{min-height:44px;padding:8px 10px}.emergency-panel kbd{display:none}}
+@media(max-height:500px) and (orientation:landscape){.minimap-panel{top:6px;right:6px}#minimap{width:114px}.emergency-panel{bottom:5px;padding:3px}.emergency-panel button{min-height:34px;padding:6px 10px}}
