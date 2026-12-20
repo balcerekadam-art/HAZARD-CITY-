@@ -1,7 +1,7 @@
 // Independent blue-light and siren controls. Original, synthesised, quiet arcade tone.
 export function createEmergencyControls(){
   const beaconButton=document.getElementById('beacons'), sirenButton=document.getElementById('siren');
-  let beacons=false,siren=false,context=null,voice=null,generation=0;
+  let beacons=false,siren=false,context=null,voice=null,generation=0,disabled=false;
   const render=()=>{
     beaconButton.setAttribute('aria-pressed',String(beacons));
     sirenButton.setAttribute('aria-pressed',String(siren));
@@ -18,6 +18,7 @@ export function createEmergencyControls(){
     carrier.onended=()=>{carrier.disconnect(); lfo.disconnect();depth.disconnect();gain.disconnect();};
   }
   async function toggleSiren(){
+    if(disabled)return;
     const token=++generation;
     if(siren){siren=false;stopVoice();render();return;}
     const Audio=window.AudioContext||window.webkitAudioContext;
@@ -38,7 +39,7 @@ export function createEmergencyControls(){
     }catch(error){siren=false;sirenButton.title='Siren unavailable — try again after interacting with the page';console.warn('Siren audio unavailable',error);}
     render();
   }
-  function toggleBeacons(){beacons=!beacons;render();}
+  function toggleBeacons(){if(disabled)return;beacons=!beacons;render();}
   function reset(){generation++;beacons=false;siren=false;stopVoice();render();}
   function mute(){generation++;siren=false;stopVoice();render();}
   beaconButton.addEventListener('click',toggleBeacons);
@@ -51,5 +52,6 @@ export function createEmergencyControls(){
   window.addEventListener('blur',mute);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)mute();});
   render();
-  return {read:()=>({beacons,siren,audioState:context?.state||'inactive'}),reset};
+  function setDisabled(value){disabled=value;beaconButton.disabled=value;sirenButton.disabled=value;if(value)reset();}
+  return {read:()=>({beacons,siren,audioState:context?.state||'inactive'}),reset,setDisabled};
 }

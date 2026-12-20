@@ -13,7 +13,7 @@ export function createMinimap(map,traffic){
     ctx.fillStyle='#b7cbd0';
     for(const car of cars){ctx.fillRect(car.x*sx-1,car.y*sy-1,2.5,2.5);}
     ctx.save();ctx.translate(vehicle.x*sx,vehicle.y*sy);ctx.rotate(vehicle.angle);
-    ctx.fillStyle='#ffba75';ctx.strokeStyle='#182022';ctx.lineWidth=1.1;
+    ctx.fillStyle=vehicle.destroyed?'#f26656':'#ffba75';ctx.strokeStyle='#182022';ctx.lineWidth=1.1;
     ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-4);ctx.lineTo(-2,0);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
   };
 }

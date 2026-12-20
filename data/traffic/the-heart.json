@@ -2,36 +2,238 @@
   "map": "the-heart-test-01",
   "laneOffset": 40,
   "turnRadius": 22,
-  "signalTiming": { "green": 8, "amber": 1.6, "allRed": 1.5 },
+  "signalTiming": {
+    "green": 8,
+    "amber": 1.6,
+    "allRed": 1.5
+  },
   "intersections": [
-    {"id":"NW","x":373,"y":493,"halfSize":73,"offset":0},
-    {"id":"N","x":1123,"y":493,"halfSize":73,"offset":2.5},
-    {"id":"NE","x":1873,"y":493,"halfSize":73,"offset":5},
-    {"id":"W","x":373,"y":923,"halfSize":73,"offset":3},
-    {"id":"C","x":1123,"y":923,"halfSize":73,"offset":5.5},
-    {"id":"E","x":1873,"y":923,"halfSize":73,"offset":8},
-    {"id":"SW","x":373,"y":1373,"halfSize":73,"offset":6},
-    {"id":"S","x":1123,"y":1373,"halfSize":73,"offset":8.5},
-    {"id":"SE","x":1873,"y":1373,"halfSize":73,"offset":11}
+    {
+      "id": "NW",
+      "x": 373,
+      "y": 493,
+      "halfSize": 73,
+      "offset": 0
+    },
+    {
+      "id": "N",
+      "x": 1123,
+      "y": 493,
+      "halfSize": 73,
+      "offset": 2.5
+    },
+    {
+      "id": "NE",
+      "x": 1873,
+      "y": 493,
+      "halfSize": 73,
+      "offset": 5
+    },
+    {
+      "id": "W",
+      "x": 373,
+      "y": 923,
+      "halfSize": 73,
+      "offset": 3
+    },
+    {
+      "id": "C",
+      "x": 1123,
+      "y": 923,
+      "halfSize": 73,
+      "offset": 5.5
+    },
+    {
+      "id": "E",
+      "x": 1873,
+      "y": 923,
+      "halfSize": 73,
+      "offset": 8
+    },
+    {
+      "id": "SW",
+      "x": 373,
+      "y": 1373,
+      "halfSize": 73,
+      "offset": 6
+    },
+    {
+      "id": "S",
+      "x": 1123,
+      "y": 1373,
+      "halfSize": 73,
+      "offset": 8.5
+    },
+    {
+      "id": "SE",
+      "x": 1873,
+      "y": 1373,
+      "halfSize": 73,
+      "offset": 11
+    }
   ],
   "routes": [
-    {"id":"north-west","corners":["NW","N","C","W"]},
-    {"id":"north-east","corners":["N","NE","E","C"]},
-    {"id":"south-west","corners":["W","C","S","SW"]},
-    {"id":"south-east","corners":["C","E","SE","S"]},
-    {"id":"outer","corners":["NW","NE","SE","SW"]}
+    {
+      "id": "north-west",
+      "corners": [
+        "NW",
+        "N",
+        "C",
+        "W"
+      ]
+    },
+    {
+      "id": "north-east",
+      "corners": [
+        "N",
+        "NE",
+        "E",
+        "C"
+      ]
+    },
+    {
+      "id": "south-west",
+      "corners": [
+        "W",
+        "C",
+        "S",
+        "SW"
+      ]
+    },
+    {
+      "id": "south-east",
+      "corners": [
+        "C",
+        "E",
+        "SE",
+        "S"
+      ]
+    },
+    {
+      "id": "outer",
+      "corners": [
+        "NW",
+        "NE",
+        "SE",
+        "SW"
+      ]
+    }
   ],
-  "civilianVehicles":[
-    {"id":"car01","route":"north-west","offset":0.14,"colour":"#d6b66e","kind":"compact","speed":91},
-    {"id":"car02","route":"north-west","offset":0.48,"colour":"#a8b2ad","kind":"estate","speed":99},
-    {"id":"car03","route":"north-east","offset":0.12,"colour":"#7faaa5","kind":"compact","speed":88},
-    {"id":"car04","route":"north-east","offset":0.63,"colour":"#b5795c","kind":"van","speed":76},
-    {"id":"car05","route":"south-west","offset":0.20,"colour":"#b8a574","kind":"estate","speed":93},
-    {"id":"car06","route":"south-west","offset":0.56,"colour":"#a1a5b8","kind":"compact","speed":96},
-    {"id":"car07","route":"south-east","offset":0.18,"colour":"#b7b9b1","kind":"van","speed":82},
-    {"id":"car08","route":"south-east","offset":0.65,"colour":"#806b8e","kind":"compact","speed":87},
-    {"id":"car09","route":"outer","offset":0.10,"colour":"#9fa9aa","kind":"estate","speed":103},
-    {"id":"car10","route":"outer","offset":0.40,"colour":"#b96b52","kind":"compact","speed":94},
-    {"id":"car11","route":"outer","offset":0.72,"colour":"#b3b09a","kind":"van","speed":81}
-  ]
+  "civilianVehicles": [
+    {
+      "id": "car01",
+      "route": "north-west",
+      "offset": 0.14,
+      "colour": "#d6b66e",
+      "kind": "compact",
+      "speed": 91,
+      "behaviour": "attentive"
+    },
+    {
+      "id": "car02",
+      "route": "north-west",
+      "offset": 0.48,
+      "colour": "#a8b2ad",
+      "kind": "estate",
+      "speed": 99,
+      "behaviour": "average"
+    },
+    {
+      "id": "car03",
+      "route": "north-east",
+      "offset": 0.12,
+      "colour": "#7faaa5",
+      "kind": "compact",
+      "speed": 88,
+      "behaviour": "average"
+    },
+    {
+      "id": "car04",
+      "route": "north-east",
+      "offset": 0.63,
+      "colour": "#b5795c",
+      "kind": "van",
+      "speed": 76,
+      "behaviour": "distracted"
+    },
+    {
+      "id": "car05",
+      "route": "south-west",
+      "offset": 0.2,
+      "colour": "#b8a574",
+      "kind": "estate",
+      "speed": 93,
+      "behaviour": "attentive"
+    },
+    {
+      "id": "car06",
+      "route": "south-west",
+      "offset": 0.56,
+      "colour": "#a1a5b8",
+      "kind": "compact",
+      "speed": 96,
+      "behaviour": "panicked"
+    },
+    {
+      "id": "car07",
+      "route": "south-east",
+      "offset": 0.18,
+      "colour": "#b7b9b1",
+      "kind": "van",
+      "speed": 82,
+      "behaviour": "average"
+    },
+    {
+      "id": "car08",
+      "route": "south-east",
+      "offset": 0.65,
+      "colour": "#806b8e",
+      "kind": "compact",
+      "speed": 87,
+      "behaviour": "distracted"
+    },
+    {
+      "id": "car09",
+      "route": "outer",
+      "offset": 0.1,
+      "colour": "#9fa9aa",
+      "kind": "estate",
+      "speed": 103,
+      "behaviour": "attentive"
+    },
+    {
+      "id": "car10",
+      "route": "outer",
+      "offset": 0.4,
+      "colour": "#b96b52",
+      "kind": "compact",
+      "speed": 94,
+      "behaviour": "average"
+    },
+    {
+      "id": "car11",
+      "route": "outer",
+      "offset": 0.72,
+      "colour": "#b3b09a",
+      "kind": "van",
+      "speed": 81,
+      "behaviour": "panicked"
+    }
+  ],
+  "yielding": {
+    "range": 240,
+    "lateralTolerance": 92,
+    "minimumApproachSpeed": 15,
+    "shift": 18,
+    "shiftRate": 20,
+    "junctionBuffer": 128,
+    "holdSeconds": 1.4,
+    "slowSpeed": 28,
+    "reactions": {
+      "attentive": 0.3,
+      "average": 0.9,
+      "distracted": 2.8,
+      "panicked": 1.2
+    }
+  }
 }

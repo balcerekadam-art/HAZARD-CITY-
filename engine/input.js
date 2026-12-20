@@ -25,5 +25,6 @@ export function createInput(reset) {
   window.addEventListener('blur',clear);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
   document.getElementById('reset').addEventListener('click',()=>{clear();reset();});
+  document.getElementById('restart-test')?.addEventListener('click',()=>{clear();reset();});
   return {read,clear};
 }

@@ -59,3 +59,23 @@ export function createBeaconVisual(scene,config){
     flash.fillStyle(0xe8f7ff,1).fillCircle(x,y,2.4);
   };
 }
+
+export function createImpactVisual(scene,config){
+  const g=scene.add.graphics().setDepth(13);
+  return (vehicle,flashTime,damage,time)=>{
+    g.clear();
+    if(flashTime>0&&damage>0&&!vehicle.destroyed){
+      const f=Math.min(1,flashTime/.24),rad=12+(1-f)*24;
+      g.lineStyle(2,0xf6d8a1,f*.75).strokeCircle(vehicle.x,vehicle.y,rad);
+    }
+    if(vehicle.health<=30){
+      const n=vehicle.destroyed?4:2;
+      for(let i=0;i<n;i++){
+        const phase=(time*.65+i*.23)%1;
+        const x=vehicle.x+Math.cos(vehicle.angle)*config.length*.3+Math.sin(phase*6+i)*7-phase*15;
+        const y=vehicle.y+Math.sin(vehicle.angle)*config.length*.3-phase*22;
+        g.fillStyle(0x89918c,(1-phase)*.30).fillCircle(x,y,5+phase*12);
+      }
+    }
+  };
+}

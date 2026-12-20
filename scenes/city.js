@@ -1,7 +1,7 @@
 import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js';
 import {TrafficSimulation,signalState} from '../engine/traffic.js';
 import {createMinimap} from '../engine/minimap.js';
-import {createTrafficVisuals,createBeaconVisual} from './traffic-visuals.js';
+import {createTrafficVisuals,createBeaconVisual,createImpactVisual} from './traffic-visuals.js';
 
 // All styling here is deliberately provisional. Collision dimensions come from map data.
 const hex = value => Number.parseInt(value.replace('#',''),16);
@@ -103,12 +103,13 @@ export class CityScene extends Phaser.Scene{
     if(this.config.sprite)this.load.image('approved-fire-engine',this.config.sprite);
   }
   create(){
-    this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;
-    this.traffic=new TrafficSimulation(this.trafficConfig);
+    this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;
+    this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);
     if(collides(this.v,this.config,this.map.world,this.obstacles))throw new Error('Vehicle spawn overlaps an obstacle.');
     drawMap(this,this.map);makeTruck(this,this.config);
     this.trafficVisuals=createTrafficVisuals(this,this.traffic);
     this.beaconVisual=createBeaconVisual(this,this.config);
+    this.collisionVisual=createImpactVisual(this,this.config);
     this.drawMinimap=createMinimap(this.map,this.trafficConfig);
     const approved=this.textures.exists('approved-fire-engine');
     this.truck=this.add.image(this.v.x,this.v.y,approved?'approved-fire-engine':'placeholder-fire-engine').setDepth(10);
@@ -129,29 +130,51 @@ export class CityScene extends Phaser.Scene{
   }
   resetVehicle(){
     if(!this.ready)return;
-    this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.traffic=new TrafficSimulation(this.trafficConfig);this.emergency.reset();this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);this.cameras.main.centerOn(this.v.x,this.v.y);this.renderHud();
+    this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);this.emergency.setDisabled(false);this.emergency.reset();this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);this.cameras.main.centerOn(this.v.x,this.v.y);this.renderHud();
   }
   update(_time,delta){
     if(!this.ready)return;
     this.accumulator+=Math.min(delta/1000,.1);
     const input=this.controls.read(), step=1/120;
     while(this.accumulator>=step){
-      stepVehicle(this.v,input,step,this.config,this.map.world,[...this.obstacles,...this.traffic.obstacles]);
-      this.traffic.step(step,this.v,this.config);
-      if(this.v.collided){if(this.recentCollision<=0)this.hits++;this.recentCollision=.6;}
+      const wasDestroyed=this.v.destroyed;
+      stepVehicle(this.v,input,step,this.config,this.map.world,[...this.obstacles,...this.traffic.collisionBodies]);
+      if(this.v.destroyed&&!wasDestroyed)this.emergency.setDisabled(true);
+      this.traffic.step(step,this.v,this.config,this.emergency.read());
+      if(this.v.impact){this.lastImpactDamage=this.v.impact.damage;this.impactFlash=.24;this.recentCollision=1.5;this.hits++;}
+      else if(this.v.collided&&this.recentCollision<=0){this.lastImpactDamage=0;this.recentCollision=.65;}
       this.recentCollision=Math.max(0,this.recentCollision-step);
+      this.impactFlash=Math.max(0,this.impactFlash-step);
       this.accumulator-=step;
     }
     this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);
     this.trafficVisuals(this.traffic);
     this.beaconVisual(this.v,this.emergency.read().beacons,this.traffic.time);
+    this.collisionVisual(this.v,this.impactFlash,this.lastImpactDamage,this.traffic.time);
     if(this.traffic.time>=this.minimapTime){this.drawMinimap(this.v,this.traffic.cars,this.cameras.main);this.minimapTime=this.traffic.time+.10;}
     this.renderHud();
   }
   renderHud(){
-    document.getElementById('speed').textContent=Math.round(Math.abs(this.v.speed)/this.map.world.pixelsPerMetre*3.6);
-    document.getElementById('gear').textContent=this.v.speed>1?'D':this.v.speed< -1?'R':'N';
-    document.getElementById('status').textContent=this.recentCollision>0?'Obstacle — reverse to clear':'Unit 01 · Free driving';
+    const set=(id,value)=>{const el=document.getElementById(id);if(el.textContent!==String(value))el.textContent=String(value);};
+    set('speed',Math.round(Math.abs(this.v.speed)/this.map.world.pixelsPerMetre*3.6));
+    set('gear',this.v.destroyed?'—':this.v.speed>1?'D':this.v.speed< -1?'R':'N');
+    const emergency=this.emergency.read();
+    const response=emergency.beacons&&emergency.siren;
+    const nearby=this.traffic.cars.some(c=>c.yielding&&Math.hypot(c.x-this.v.x,c.y-this.v.y)<this.trafficConfig.yielding.range);
+    set('status',this.v.destroyed?'Unit 01 · Out of service':
+      this.recentCollision>0?(this.lastImpactDamage>0?'Impact · −'+this.lastImpactDamage+'% condition':'Obstacle — manoeuvre clear'):
+      response?(nearby?'Traffic yielding':'Unit 01 · Emergency response'):
+      this.v.health<=30?'Critical condition':'Unit 01 · Free driving');
+    const health=Math.round(this.v.health),meter=document.getElementById('condition-meter');
+    if(meter.getAttribute('aria-valuenow')!==String(health)){
+      meter.setAttribute('aria-valuenow',String(health));
+      document.getElementById('condition-fill').style.width=health+'%';
+    }
+    set('condition-value',health+'%');
+    const panel=meter.parentElement;
+    panel.classList.toggle('damaged',health<=75&&health>30);
+    panel.classList.toggle('critical',health<=30);
+    document.getElementById('wreck').hidden=!this.v.destroyed;
   }
   snapshot(){
     if(!this.ready)return {ready:false};

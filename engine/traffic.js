@@ -1,4 +1,5 @@
 // Original, deterministic arcade traffic. Route geometry and timings are editable JSON.
+import {collides} from './collision.js';
 const mod = (x,n) => ((x%n)+n)%n;
 const approach = (v,target,d) => v<target?Math.min(v+d,target):Math.max(v-d,target);
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
@@ -74,23 +75,63 @@ export function vehicleBounds(v,length,width,pad=0) {
 }
 export const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
+// Cruise along the route, plus a bounded lateral shift towards its roadside.
+export function shiftedPose(route,s,lateral=0){
+  const pos=sampleRoute(route,s);
+  return {...pos,x:pos.x-Math.sin(pos.angle)*lateral,y:pos.y+Math.cos(pos.angle)*lateral};
+}
+export function approachDetected(car,player,emergency,settings){
+  if(!settings||!emergency?.beacons||!emergency?.siren||player.destroyed)return false;
+  const speed=player.speed||0;if(Math.abs(speed)<settings.minimumApproachSpeed)return false;
+  const ux=Math.cos(car.angle),uy=Math.sin(car.angle);
+  const dx=player.x-car.x,dy=player.y-car.y,along=dx*ux+dy*uy,lateral=Math.abs(-dx*uy+dy*ux);
+  if(Math.hypot(dx,dy)>settings.range||lateral>settings.lateralTolerance)return false;
+  const playerDirection=(Math.cos(player.angle)*ux+Math.sin(player.angle)*uy)*Math.sign(speed);
+  // Same-direction traffic sees the truck behind; opposing traffic sees it approaching.
+  if(along<0&&playerDirection>.65)return Math.abs(speed)*playerDirection>car.speed+3||along> -110;
+  return along>0&&playerDirection<-.65;
+}
+
 export class TrafficSimulation{
-  constructor(config){
-    this.config=config;this.time=0;this.routes=new Map(config.routes.map(def=>[def.id,compileRoute(def,config)]));
+  constructor(config,map=null,staticObstacles=[]){
+    this.config=config;this.map=map;this.staticObstacles=staticObstacles;this.time=0;this.routes=new Map(config.routes.map(def=>[def.id,compileRoute(def,config)]));
     this.cars=config.civilianVehicles.map(def=>{
       const route=this.routes.get(def.route);if(!route)throw new Error('Unknown civilian route '+def.route);
       const s=def.offset*route.length,dim=DIMENSIONS[def.kind]||DIMENSIONS.compact;
-      return {...def,...dim,maxSpeed:def.speed,route,s,speed:0,waiting:'clear',...sampleRoute(route,s)};
+      return {...def,...dim,maxSpeed:def.speed,route,s,speed:0,waiting:'clear',lateral:0,awareness:0,yieldHold:0,yielding:false,
+        behaviour:def.behaviour||'average',...sampleRoute(route,s)};
     });
   }
   get obstacles(){return this.cars.map(c=>vehicleBounds(c,c.length,c.width));}
-  step(dt,player,playerConfig) {
+  get collisionBodies(){return this.cars.map(c=>({pose:c,length:c.length,width:c.width,vx:Math.cos(c.angle)*c.speed,vy:Math.sin(c.angle)*c.speed,id:c.id}));}
+  step(dt,player,playerConfig,emergency={beacons:false,siren:false}) {
     this.time+=dt;
     const playerBox=vehicleBounds(player,playerConfig.length,playerConfig.width,1);
     // Sequential reservations mean two cars cannot occupy the same space in one tick.
     const boxes=this.cars.map(c=>vehicleBounds(c,c.length,c.width));
     for(let i=0;i<this.cars.length;i++){
-      const c=this.cars[i],route=c.route;
+      const c=this.cars[i],route=c.route,settings=this.config.yielding;
+      const occupied=b=>overlaps(b,playerBox)||boxes.some((o,j)=>j!==i&&overlaps(b,o));
+      const safeShift=(pose,offset)=>!occupied(vehicleBounds(pose,c.length,c.width))&&(!offset||!this.map||!collides(pose,c,this.map.world,this.staticObstacles));
+      const base=sampleRoute(route,c.s);
+      const awayFromJunction=!settings||this.config.intersections.every(j=>Math.hypot(base.x-j.x,base.y-j.y)>settings.junctionBuffer);
+      if(settings){
+        const sees=approachDetected(c,player,emergency,settings);
+        const delay=settings.reactions[c.behaviour]??settings.reactions.average;
+        if(sees){c.awareness=Math.min(delay,c.awareness+dt);if(c.awareness>=delay)c.yieldHold=settings.holdSeconds;}
+        else{c.awareness=0;c.yieldHold=Math.max(0,c.yieldHold-dt);}
+        // Never initiate a manoeuvre in a junction. Complete a safe lane return after passage.
+        c.yielding=c.yieldHold>0&&awayFromJunction;
+        const target=c.yielding&&c.behaviour!=='panicked'?settings.shift:0;
+        const nextLateral=approach(c.lateral,target,settings.shiftRate*dt);
+        if(nextLateral!==c.lateral){
+          const shifted=shiftedPose(route,c.s,nextLateral);
+          if(safeShift(shifted,nextLateral)){
+            c.lateral=nextLateral;Object.assign(c,shifted);
+            boxes[i]=vehicleBounds(c,c.length,c.width);
+          }
+        }
+      }
       let limit=Infinity,reason='clear';
       const horizon=Math.max(16,c.speed*c.speed/(2*BRAKE)+16);
       for(const stop of route.stops){
@@ -99,27 +140,27 @@ export class TrafficSimulation{
           limit=Math.max(0,ahead-.15);reason='signal';
         }
       }
-      const occupied=b=>overlaps(b,playerBox)||boxes.some((o,j)=>j!==i&&overlaps(b,o));
       // Look along the actual path rather than merely ahead of the current heading.
       for(let d=0;d<=horizon+5;d+=5){
-        const pose=sampleRoute(route,c.s+d);
+        const pose=shiftedPose(route,c.s+d,c.lateral);
         if(occupied(vehicleBounds(pose,c.length,c.width,GAP))){
           if(d<limit){limit=Math.max(0,d-5);reason='traffic';}
           break;
         }
       }
-      const target=Math.min(c.maxSpeed,Number.isFinite(limit)?Math.sqrt(2*BRAKE*limit):Infinity);
+      const yieldLimit=c.yielding?(c.behaviour==='panicked'?0:settings.slowSpeed):Infinity;
+      const target=Math.min(c.maxSpeed,yieldLimit,Number.isFinite(limit)?Math.sqrt(2*BRAKE*limit):Infinity);
       c.speed=approach(c.speed,target,(target<c.speed?BRAKE:ACCEL)*dt);
       const travel=Math.min(c.speed*dt,limit);
-      const nextS=mod(c.s+travel,route.length),next=sampleRoute(route,nextS);
+      const nextS=mod(c.s+travel,route.length),next=shiftedPose(route,nextS,c.lateral);
       const nextBox=vehicleBounds(next,c.length,c.width);
-      if(occupied(nextBox)){c.speed=0;c.waiting='traffic';continue;}
-      Object.assign(c,next,{s:nextS,waiting:reason});
+      if(!safeShift(next,c.lateral)){c.speed=0;c.waiting='traffic';continue;}
+      Object.assign(c,next,{s:nextS,waiting:reason==='clear'&&c.yielding?'yielding':reason});
       if(travel+1e-6<c.speed*dt)c.speed=0;
       boxes[i]=nextBox;
     }
   }
   snapshot(){
-    return this.cars.map(c=>({id:c.id,x:c.x,y:c.y,angle:c.angle,speed:c.speed,waiting:c.waiting,s:c.s,route:c.route.id}));
+    return this.cars.map(c=>({id:c.id,x:c.x,y:c.y,angle:c.angle,speed:c.speed,waiting:c.waiting,s:c.s,route:c.route.id,behaviour:c.behaviour,lateral:c.lateral,yielding:c.yielding}));
   }
 }
