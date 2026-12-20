@@ -1,5 +1,6 @@
 // Accepted steering/acceleration model, with independent contact response and condition.
 import {collides,sweepMove} from './collision.js';
+import {recordDamage} from './damage.js';
 export {collides};
 const approach = (value,target,amount)=>value<target?Math.min(value+amount,target):Math.max(value-amount,target);
 const clamp = (x,min,max)=>Math.max(min,Math.min(max,x));
@@ -52,7 +53,7 @@ export function stepVehicle(v,input,dt,config,world,obstacles){
     const damage=v.impactCooldown<=0?impactDamage(normalSpeed,p):0;
     if(damage>0){
       v.health=Math.max(0,v.health-damage);v.impactCooldown=p.damageCooldown;
-      v.impact={speed:normalSpeed,damage,normal:n};
+      v.impact={speed:normalSpeed,damage,normal:n,region:recordDamage(v,damage,n,o)};
     }
     if(v.health===0){v.destroyed=true;v.speed=v.driftX=v.driftY=0;return v;}
     // Preserve tangential motion for glancing blows; bounce lightly on the normal.

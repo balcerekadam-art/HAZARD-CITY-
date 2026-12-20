@@ -12,7 +12,7 @@ try {
   const traffic=await trafficResponse.json();
   if(traffic.map!==map.id)throw new Error('Traffic configuration does not match the map.');
   let scene;
-  const input = createInput(()=>scene?.resetVehicle());
+  const input = createInput(()=>scene?.resetVehicle(),()=>scene?.toggleInteraction());
   const emergency=createEmergencyControls();
   scene = new CityScene(map,input,traffic,emergency);
   const game = new Phaser.Game({

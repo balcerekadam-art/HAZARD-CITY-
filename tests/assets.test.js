@@ -16,3 +16,20 @@ test('all experimental vehicle sprite references resolve to compact RGBA PNGs',(
   }
   assert.ok([...traffic.civilianVehicles,...map.parkedCars].every(c=>traffic.sprites[c.kind]));
 });
+
+test('all damage variants share the original vehicle canvas; environment references resolve',()=>{
+  const original=readFileSync(new URL(map.vehicle.sprite,root));
+  assert.equal(Object.keys(map.vehicle.damageSprites).length,5);
+  for(const path of Object.values(map.vehicle.damageSprites)){
+    const bytes=readFileSync(new URL(path,root));
+    assert.equal(bytes.subarray(16,26).toString('hex'),original.subarray(16,26).toString('hex'));
+    assert.ok(bytes.length<60000);
+  }
+  assert.equal(Object.keys(map.artwork.surfaces).length,4);
+  assert.equal(Object.keys(map.artwork.roofs).length,3);
+  for(const path of [...Object.values(map.artwork.surfaces),...Object.values(map.artwork.roofs)]){
+    const bytes=readFileSync(new URL(path,root));
+    assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+    assert.ok(bytes.readUInt32BE(16)<=256&&bytes.readUInt32BE(20)<=256);
+  }
+});

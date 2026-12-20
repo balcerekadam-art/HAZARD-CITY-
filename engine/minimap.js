@@ -14,7 +14,7 @@ export function createMinimap(map,traffic){
     b.fillStyle='#526e4a';b.beginPath();b.ellipse(r.x*sx,r.y*sy,r.islandRadius*sx,r.islandRadius*sy,0,0,Math.PI*2);b.fill();
   }
   for(const block of map.blocks){b.fillStyle=block.kind==='station'?'#e26e51':'#242c2d';b.fillRect(block.x*sx,block.y*sy,block.w*sx,block.h*sy);}
-  return (vehicle,cars,camera)=>{
+  return (vehicle,cars,camera,pedestrian)=>{
     ctx.drawImage(background,0,0);
     ctx.strokeStyle='#e7e2cc88';ctx.lineWidth=1;
     const view=camera.worldView;ctx.strokeRect(view.x*sx,view.y*sy,view.width*sx,view.height*sy);
@@ -23,5 +23,6 @@ export function createMinimap(map,traffic){
     ctx.save();ctx.translate(vehicle.x*sx,vehicle.y*sy);ctx.rotate(vehicle.angle);
     ctx.fillStyle=vehicle.destroyed?'#f26656':'#ffba75';ctx.strokeStyle='#182022';ctx.lineWidth=1.1;
     ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-4);ctx.lineTo(-2,0);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    if(pedestrian){ctx.fillStyle="#fff078";ctx.strokeStyle="#202829";ctx.beginPath();ctx.arc(pedestrian.x*sx,pedestrian.y*sy,3.8,0,Math.PI*2);ctx.fill();ctx.stroke();}
   };
 }

@@ -1,5 +1,5 @@
 const keys = Object.freeze({ArrowUp:'forward',KeyW:'forward',ArrowDown:'reverse',KeyS:'reverse',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'handbrake'});
-export function createInput(reset) {
+export function createInput(reset,interact) {
   const keyboard = new Set(), pointers = new Map();
   const buttons = [...document.querySelectorAll('[data-control]')];
   const read = () => {
@@ -14,6 +14,7 @@ export function createInput(reset) {
   const clear=()=>{keyboard.clear();pointers.clear();refresh();};
   window.addEventListener('keydown',e=>{
     if(keys[e.code]){e.preventDefault();keyboard.add(e.code);refresh();}
+    if(e.code==='KeyE'&&!e.repeat){e.preventDefault();clear();interact();}
     if(e.code==='KeyR'&&!e.repeat){e.preventDefault();clear();reset();}
   });
   window.addEventListener('keyup',e=>{if(keys[e.code]){e.preventDefault();keyboard.delete(e.code);refresh();}});
@@ -26,5 +27,6 @@ export function createInput(reset) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
   document.getElementById('reset').addEventListener('click',()=>{clear();reset();});
   document.getElementById('restart-test')?.addEventListener('click',()=>{clear();reset();});
+  for(const id of ['interact','exit-wreck'])document.getElementById(id)?.addEventListener('click',()=>{clear();interact();});
   return {read,clear};
 }

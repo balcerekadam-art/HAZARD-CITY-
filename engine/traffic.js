@@ -102,14 +102,15 @@ export class TrafficSimulation{
   }
   get obstacles(){return this.cars.map(c=>vehicleBounds(c,c.length,c.width));}
   get collisionBodies(){return this.cars.map(c=>({pose:c,length:c.length,width:c.width,vx:c.vx,vy:c.vy,id:c.id}));}
-  step(dt,player,playerConfig,emergency={beacons:false,siren:false}) {
+  step(dt,player,playerConfig,emergency={beacons:false,siren:false},foot=null) {
     this.time+=dt;
     const playerBox=vehicleBounds(player,playerConfig.length,playerConfig.width,1);
+    const footBox=foot?vehicleBounds(foot.pose,foot.length,foot.width,2):null;
     // Sequential reservations mean two cars cannot occupy the same space in one tick.
     const boxes=this.cars.map(c=>vehicleBounds(c,c.length,c.width));
     for(let i=0;i<this.cars.length;i++){
       const c=this.cars[i],route=c.route,settings=this.config.yielding;
-      const occupied=b=>overlaps(b,playerBox)||boxes.some((o,j)=>j!==i&&overlaps(b,o));
+      const occupied=b=>overlaps(b,playerBox)||(footBox&&overlaps(b,footBox))||boxes.some((o,j)=>j!==i&&overlaps(b,o));
       const safePose=pose=>!occupied(vehicleBounds(pose,c.length,c.width))&&(!this.map||!collides(pose,c,this.map.world,this.staticObstacles));
       const base=sampleRoute(route,c.s);
       const aheadToStop=Math.min(...[...route.stops,...route.zones].map(stop=>mod(stop.s-c.s,route.length)));

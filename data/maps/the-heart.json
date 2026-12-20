@@ -37,6 +37,13 @@
       "driftDamping": 7,
       "impairBelow": 65,
       "minPerformance": 0.45
+    },
+    "damageSprites": {
+      "front-left": "assets/vehicles/damage/front-left.png",
+      "front-right": "assets/vehicles/damage/front-right.png",
+      "rear-left": "assets/vehicles/damage/rear-left.png",
+      "rear-right": "assets/vehicles/damage/rear-right.png",
+      "heavy": "assets/vehicles/damage/heavy.png"
     }
   },
   "roads": [
@@ -528,5 +535,24 @@
       "oneWay": false,
       "label": "ESTATE ACCESS"
     }
-  ]
+  ],
+  "pedestrian": {
+    "length": 12,
+    "width": 12,
+    "speed": 44,
+    "enterRange": 20
+  },
+  "artwork": {
+    "surfaces": {
+      "grass": "assets/environment/grass.png",
+      "pavement": "assets/environment/pavement.png",
+      "asphalt": "assets/environment/asphalt.png",
+      "cobblestone": "assets/environment/cobblestone.png"
+    },
+    "roofs": {
+      "flats": "assets/environment/flats.png",
+      "shop": "assets/environment/shop.png",
+      "station": "assets/environment/station.png"
+    }
+  }
 }

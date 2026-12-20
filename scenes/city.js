@@ -1,5 +1,9 @@
 import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js';
 import {TrafficSimulation,signalState} from '../engine/traffic.js';
+import {footConfig,safeExit,canEnter,stepPedestrian,truckBody,pedestrianBody} from '../engine/pedestrian.js';
+import {damageSprite} from '../engine/damage.js';
+import {drawTexturedGround,drawRoof} from './environment.js';
+import {createPedestrianVisual} from './pedestrian-visuals.js';
 import {createMinimap} from '../engine/minimap.js';
 import {drawRoadSurfaces,drawComplexMarkings,nearComplexJunction} from './road-visuals.js';
 import {createTrafficVisuals,createBeaconVisual,createImpactVisual,fitVehicleSprite} from './traffic-visuals.js';
@@ -11,6 +15,7 @@ const line = (g,colour,width,x1,y1,x2,y2,alpha=1) => g.lineStyle(width,colour,al
 function drawMap(scene,map){
   const g=scene.add.graphics();
   const {width,height}=map.world;
+  if(!drawTexturedGround(scene,map)){
   g.fillStyle(0x59674e).fillRect(0,0,width,height);
   // Deterministic ground detail; no randomised geometry between launches.
   for(let y=12;y<height;y+=28)for(let x=14;x<width;x+=31){
@@ -18,6 +23,7 @@ function drawMap(scene,map){
     g.fillStyle(val%2?0x758064:0x485743,0.28).fillRect(x+val%11,y+val%7,3+val%5,2);
   }
   drawRoadSurfaces(g,map);
+  }
   for(const r of map.roads.filter(r=>!r.kind)){
     const horizontal=r.w>r.h, length=horizontal?r.w:r.h;
     const crosses=map.roads.filter(o=>!o.kind && (o.w>o.h)!==horizontal);
@@ -43,6 +49,7 @@ function drawMap(scene,map){
   for(const b of map.blocks){
     const {x,y,w,h,kind}=b;
     g.fillStyle(0x1e2926,0.43).fillRect(x+10,y+13,w,h);
+    if(!drawRoof(scene,b)){
     g.fillStyle(kind==='station'?0xb4a59a:0xc2bdb0).fillRect(x,y,w,h);
     g.fillStyle(kind==='station'?0x82473e:kind==='shop'?0x787d77:0x9b9b91).fillRect(x+5,y+5,w-10,h-10);
     g.lineStyle(2,0xd4cbb8,0.9).strokeRect(x+4,y+4,w-8,h-8);
@@ -58,6 +65,7 @@ function drawMap(scene,map){
     }else if(kind==='flats'){
       line(g,0x70766e,2,x+10,y+h/2,x+w-10,y+h/2);
       for(let j=25;j<w-30;j+=72)g.fillStyle(0x646e69).fillRect(x+j,y+h/2-9,15,18);
+    }
     }
     if(b.label)scene.add.text(x+w/2,y+h/2,b.label,{fontFamily:'Arial',fontSize:'14px',fontStyle:'bold',color:'#f5e5cf',backgroundColor:'#303839',padding:{x:6,y:4}}).setOrigin(.5);
   }
@@ -106,12 +114,18 @@ function makeTruck(scene,config){
   g.generateTexture('placeholder-fire-engine',l+10,w+10);g.destroy();
 }
 export class CityScene extends Phaser.Scene{
-  constructor(map,input,traffic,emergency){super('CITY');this.map=map;this.controls=input;this.config=map.vehicle;this.obstacles=obstacleList(map);this.trafficConfig=traffic;this.emergency=emergency;}
+  constructor(map,input,traffic,emergency){super('CITY');this.map=map;this.controls=input;this.config=map.vehicle;this.obstacles=obstacleList(map);this.trafficConfig=traffic;this.emergency=emergency;this.footConfig={...footConfig,...map.pedestrian};}
   preload(){
     if(this.config.sprite)this.load.image('experimental-fire-engine',this.config.sprite);
+    if(this.footConfig.idleSprite)this.load.image('firefighter-idle',this.footConfig.idleSprite);
+    for(const [i,path] of (this.footConfig.walkSprites??[]).entries())this.load.image('firefighter-walk-'+i,path);
+    for(const [kind,path] of Object.entries(this.config.damageSprites??{}))this.load.image('damage-'+kind,path);
+    for(const [kind,path] of Object.entries(this.map.artwork?.surfaces??{}))this.load.image('surface-'+kind,path);
+    for(const [kind,path] of Object.entries(this.map.artwork?.roofs??{}))this.load.image('roof-'+kind,path);
     for(const [kind,path] of Object.entries(this.trafficConfig.sprites??{}))this.load.image('vehicle-art-'+kind,path);
   }
   create(){
+    this.mode='driving';this.pedestrian=null;this.notice='';this.noticeUntil=0;
     this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;
     this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);
     if(collides(this.v,this.config,this.map.world,this.obstacles))throw new Error('Vehicle spawn overlaps an obstacle.');
@@ -124,12 +138,13 @@ export class CityScene extends Phaser.Scene{
     this.truck=this.add.image(this.v.x,this.v.y,hasArtwork?'experimental-fire-engine':'placeholder-fire-engine').setDepth(10);
     if(hasArtwork)fitVehicleSprite(this.truck,this.config.length,this.config.width);
     this.cameras.main.setBounds(0,0,this.map.world.width,this.map.world.height);
-    const fitCamera = () => {
+    this.footVisual=createPedestrianVisual(this,this.footConfig);
+    this.fitCamera = () => {
       const {width,height}=this.scale.gameSize;
-      this.cameras.main.setZoom(Math.max(.75,Math.min(1.65,Math.min(width/960,height/540))));
+      this.cameras.main.setZoom(Math.max(.75,Math.min(1.65,Math.min(width/960,height/540)))*(this.mode==='on-foot'?1.25:1));
     };
-    fitCamera();
-    this.scale.on('resize',fitCamera);
+    this.fitCamera();
+    this.scale.on('resize',this.fitCamera);
     this.cameras.main.startFollow(this.truck,true,.12,.12);
     this.cameras.main.centerOn(this.v.x,this.v.y);
     this.trafficVisuals(this.traffic);
@@ -139,7 +154,44 @@ export class CityScene extends Phaser.Scene{
   }
   resetVehicle(){
     if(!this.ready)return;
-    this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);this.emergency.setDisabled(false);this.emergency.reset();this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);this.cameras.main.centerOn(this.v.x,this.v.y);this.trafficVisuals(this.traffic);this.renderHud();
+    this.mode='driving';this.pedestrian=null;this.notice='';this.noticeUntil=0;
+    this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);this.emergency.setDisabled(false);this.emergency.reset();this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);this.switchMode("driving");this.renderTruck();this.footVisual.render(null);this.cameras.main.centerOn(this.v.x,this.v.y);this.trafficVisuals(this.traffic);this.renderHud();
+  }
+  switchMode(mode){
+    this.mode=mode;document.body.dataset.mode=mode;this.controls.clear();
+    this.emergency.setDisabled(mode==='on-foot'||this.v.destroyed);
+    this.footVisual.render(this.pedestrian);
+    this.cameras.main.startFollow(mode==='on-foot'?this.footVisual.target:this.truck,true,.12,.12);
+    this.fitCamera();
+    const foot=mode==='on-foot';
+    document.querySelector('[data-control="handbrake"]').hidden=foot;
+    for(const [control,label,description] of [['forward',foot?'UP':'ACCEL.',foot?'Walk up':'Accelerate'],['reverse',foot?'DOWN':'BRAKE / R',foot?'Walk down':'Brake or reverse'],['left','LEFT',foot?'Walk left':'Steer left'],['right','RIGHT',foot?'Walk right':'Steer right']]){
+      const button=document.querySelector('[data-control="'+control+'"]');button.querySelector('small').textContent=label;button.setAttribute('aria-label',description);
+    }
+    document.getElementById('control-mode').textContent=foot?'ON FOOT':'DRIVING RANGE';
+    document.getElementById('control-help').textContent=foot?'WASD / arrows · E: enter fire engine':'WASD / arrows · Space: handbrake · B: lights · H: siren · E: exit';
+  }
+  toggleInteraction(){
+    if(!this.ready)return;
+    const obstacles=[...this.obstacles,...this.traffic.collisionBodies];
+    const notify=message=>{this.notice=message;this.noticeUntil=this.traffic.time+2.5;this.renderHud();};
+    if(this.mode==='driving'){
+      if(Math.abs(this.v.speed)>2||Math.hypot(this.v.driftX,this.v.driftY)>2)return notify('Stop the fire engine before exiting');
+      const p=safeExit(this.v,this.config,this.footConfig,this.map.world,obstacles);
+      if(!p)return notify('No clear space to exit the vehicle');
+      this.v.speed=this.v.driftX=this.v.driftY=0;this.v.impact=null;this.v.collided=false;
+      this.pedestrian=p;this.notice='';this.switchMode('on-foot');
+    }else{
+      if(this.v.destroyed)return notify('Vehicle disabled — reset to repair');
+      if(!canEnter(this.pedestrian,this.v,this.config,this.footConfig,this.map.world,obstacles))return notify('Move closer to the fire engine');
+      this.pedestrian=null;this.notice='';this.switchMode('driving');
+    }
+    this.renderHud();
+  }
+  renderTruck(){
+    const variant=damageSprite(this.v),key=variant&&this.textures.exists('damage-'+variant)?'damage-'+variant:this.textures.exists('experimental-fire-engine')?'experimental-fire-engine':'placeholder-fire-engine';
+    if(this.truck.texture.key!==key){this.truck.setTexture(key);fitVehicleSprite(this.truck,this.config.length,this.config.width);}
+    this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);
   }
   update(_time,delta){
     if(!this.ready)return;
@@ -147,30 +199,34 @@ export class CityScene extends Phaser.Scene{
     const input=this.controls.read(), step=1/120;
     while(this.accumulator>=step){
       const wasDestroyed=this.v.destroyed;
-      stepVehicle(this.v,input,step,this.config,this.map.world,[...this.obstacles,...this.traffic.collisionBodies]);
+      if(this.mode==='driving')stepVehicle(this.v,input,step,this.config,this.map.world,[...this.obstacles,...this.traffic.collisionBodies]);
+      else stepPedestrian(this.pedestrian,input,step,this.footConfig,this.map.world,[...this.obstacles,...this.traffic.collisionBodies,truckBody(this.v,this.config)]);
       if(this.v.destroyed&&!wasDestroyed)this.emergency.setDisabled(true);
-      this.traffic.step(step,this.v,this.config,this.emergency.read());
+      this.traffic.step(step,this.v,this.config,this.emergency.read(),this.pedestrian?pedestrianBody(this.pedestrian,this.footConfig):null);
       if(this.v.impact){this.lastImpactDamage=this.v.impact.damage;this.impactFlash=.24;this.recentCollision=1.5;this.hits++;}
       else if(this.v.collided&&this.recentCollision<=0){this.lastImpactDamage=0;this.recentCollision=.65;}
       this.recentCollision=Math.max(0,this.recentCollision-step);
       this.impactFlash=Math.max(0,this.impactFlash-step);
       this.accumulator-=step;
     }
-    this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);
+    this.renderTruck();this.footVisual.render(this.pedestrian);
     this.trafficVisuals(this.traffic);
     this.beaconVisual(this.v,this.emergency.read().beacons,this.traffic.time);
     this.collisionVisual(this.v,this.impactFlash,this.lastImpactDamage,this.traffic.time);
-    if(this.traffic.time>=this.minimapTime){this.drawMinimap(this.v,this.traffic.cars,this.cameras.main);this.minimapTime=this.traffic.time+.10;}
+    if(this.traffic.time>=this.minimapTime){this.drawMinimap(this.v,this.traffic.cars,this.cameras.main,this.pedestrian);this.minimapTime=this.traffic.time+.10;}
     this.renderHud();
   }
   renderHud(){
     const set=(id,value)=>{const el=document.getElementById(id);if(el.textContent!==String(value))el.textContent=String(value);};
-    set('speed',Math.round(Math.abs(this.v.speed)/this.map.world.pixelsPerMetre*3.6));
-    set('gear',this.v.destroyed?'—':this.v.speed>1?'D':this.v.speed< -1?'R':'N');
+    set('speed',Math.round(Math.abs(this.pedestrian?(this.pedestrian.moving?this.footConfig.speed:0):this.v.speed)/this.map.world.pixelsPerMetre*3.6));
+    set('gear',this.pedestrian?'FOOT':this.v.destroyed?'—':this.v.speed>1?'D':this.v.speed< -1?'R':'N');
     const emergency=this.emergency.read();
     const response=emergency.beacons&&emergency.siren;
     const nearby=this.traffic.cars.some(c=>c.yielding&&Math.hypot(c.x-this.v.x,c.y-this.v.y)<this.trafficConfig.yielding.range);
-    set('status',this.v.destroyed?'Unit 01 · Out of service':
+    const foot=this.mode==='on-foot';
+    const near=foot&&Math.hypot(this.pedestrian.x-this.v.x,this.pedestrian.y-this.v.y)<60;
+    set('interact-label',foot?'ENTER VEHICLE':'EXIT VEHICLE');
+    set('status',this.notice&&this.traffic.time<this.noticeUntil?this.notice:foot?(this.v.destroyed?'Firefighter · Vehicle disabled':near?'Firefighter · Near Unit 01':'Firefighter · On foot'):this.v.destroyed?'Unit 01 · Out of service':
       this.recentCollision>0?(this.lastImpactDamage>0?'Impact · −'+this.lastImpactDamage+'% condition':'Obstacle — manoeuvre clear'):
       response?(nearby?'Traffic yielding':'Unit 01 · Emergency response'):
       this.v.health<=30?'Critical condition':'Unit 01 · Free driving');
@@ -183,11 +239,12 @@ export class CityScene extends Phaser.Scene{
     const panel=meter.parentElement;
     panel.classList.toggle('damaged',health<=75&&health>30);
     panel.classList.toggle('critical',health<=30);
-    document.getElementById('wreck').hidden=!this.v.destroyed;
+    document.getElementById('wreck').hidden=!this.v.destroyed||foot;
+    set('wreck-message',this.notice&&this.traffic.time<this.noticeUntil?this.notice:'Vehicle condition: 0%. Unit 01 is out of service.');
   }
   snapshot(){
     if(!this.ready)return {ready:false};
     const camera=this.cameras.main;
-    return {ready:true,...this.v,collisions:this.hits,camera:{x:camera.scrollX,y:camera.scrollY},map:this.map.id,traffic:this.traffic.snapshot(),simulationTime:this.traffic.time,emergency:this.emergency.read(),signals:this.trafficConfig.intersections.filter(i=>!i.kind||i.kind==='signal').map(i=>({id:i.id,ew:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ew'),ns:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ns')}))};
+    return {ready:true,...this.v,mode:this.mode,pedestrian:this.pedestrian?{...this.pedestrian}:null,vehicleTexture:this.truck.texture.key,collisions:this.hits,camera:{x:camera.scrollX,y:camera.scrollY},map:this.map.id,traffic:this.traffic.snapshot(),simulationTime:this.traffic.time,emergency:this.emergency.read(),signals:this.trafficConfig.intersections.filter(i=>!i.kind||i.kind==='signal').map(i=>({id:i.id,ew:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ew'),ns:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ns')}))};
   }
 }
