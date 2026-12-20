@@ -5,6 +5,14 @@ export function createMinimap(map,traffic){
   const b=background.getContext('2d');
   b.fillStyle='#374539';b.fillRect(0,0,w,h);
   for(const road of map.roads){b.fillStyle=road.kind==='yard'?'#777b72':'#81888a';b.fillRect(road.x*sx,road.y*sy,road.w*sx,road.h*sy);}
+  for(const link of map.roadLinks??[]){
+    b.strokeStyle='#81888a';b.lineWidth=link.width*sx;b.lineCap='round';b.lineJoin='round';b.beginPath();
+    link.points.forEach(([x,y],i)=>i?b.lineTo(x*sx,y*sy):b.moveTo(x*sx,y*sy));b.stroke();
+  }
+  for(const r of map.roundabouts??[]){
+    b.fillStyle='#81888a';b.beginPath();b.ellipse(r.x*sx,r.y*sy,r.outerRadius*sx,r.outerRadius*sy,0,0,Math.PI*2);b.fill();
+    b.fillStyle='#526e4a';b.beginPath();b.ellipse(r.x*sx,r.y*sy,r.islandRadius*sx,r.islandRadius*sy,0,0,Math.PI*2);b.fill();
+  }
   for(const block of map.blocks){b.fillStyle=block.kind==='station'?'#e26e51':'#242c2d';b.fillRect(block.x*sx,block.y*sy,block.w*sx,block.h*sy);}
   return (vehicle,cars,camera)=>{
     ctx.drawImage(background,0,0);

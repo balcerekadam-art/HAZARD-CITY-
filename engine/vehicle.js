@@ -9,7 +9,7 @@ export function makeVehicle(map){
   return {...map.spawn,speed:0,collided:false,health:100,destroyed:false,driftX:0,driftY:0,impactCooldown:0,impact:null};
 }
 export function obstacleList(map){
-  return [...map.blocks,...map.parkedCars,...map.trees.map(([x,y])=>({x:x-10,y:y-10,w:20,h:20}))];
+  return [...map.blocks,...map.parkedCars,...map.trees.map(([x,y])=>({x:x-10,y:y-10,w:20,h:20})),...(map.roundabouts??[]).map(r=>({x:r.x,y:r.y,radius:r.islandRadius,id:r.id}))];
 }
 export function impactDamage(normalSpeed,config={}){
   const p={...defaults,...config};

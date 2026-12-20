@@ -1,5 +1,5 @@
 {
-  "map": "the-heart-test-01",
+  "map": "the-heart-test-02",
   "laneOffset": 40,
   "turnRadius": 22,
   "signalTiming": {
@@ -41,7 +41,13 @@
       "x": 1123,
       "y": 923,
       "halfSize": 73,
-      "offset": 5.5
+      "offset": 5.5,
+      "kind": "roundabout",
+      "ringRadius": 103,
+      "entryDistance": 168,
+      "outerRadius": 146,
+      "turnDegrees": 35,
+      "speed": 54
     },
     {
       "id": "E",
@@ -70,6 +76,20 @@
       "y": 1373,
       "halfSize": 73,
       "offset": 11
+    },
+    {
+      "id": "A",
+      "x": 1390,
+      "y": 493,
+      "halfSize": 73,
+      "kind": "junction"
+    },
+    {
+      "id": "B",
+      "x": 1670,
+      "y": 923,
+      "halfSize": 73,
+      "kind": "junction"
     }
   ],
   "routes": [
@@ -117,6 +137,36 @@
         "SE",
         "SW"
       ]
+    },
+    {
+      "id": "diagonal-loop",
+      "corners": [
+        "NW",
+        "A",
+        "B",
+        "E",
+        "SE",
+        "SW"
+      ]
+    },
+    {
+      "id": "through-centre",
+      "corners": [
+        "NW",
+        "N",
+        "C",
+        "S",
+        "SW"
+      ]
+    },
+    {
+      "id": "left-turn-loop",
+      "corners": [
+        "N",
+        "C",
+        "E",
+        "NE"
+      ]
     }
   ],
   "civilianVehicles": [
@@ -149,8 +199,8 @@
     },
     {
       "id": "car04",
-      "route": "north-east",
-      "offset": 0.63,
+      "route": "left-turn-loop",
+      "offset": 0.55,
       "colour": "#b5795c",
       "kind": "van",
       "speed": 76,
@@ -167,8 +217,8 @@
     },
     {
       "id": "car06",
-      "route": "south-west",
-      "offset": 0.56,
+      "route": "through-centre",
+      "offset": 0.65,
       "colour": "#a1a5b8",
       "kind": "compact",
       "speed": 96,
@@ -194,7 +244,7 @@
     },
     {
       "id": "car09",
-      "route": "outer",
+      "route": "diagonal-loop",
       "offset": 0.1,
       "colour": "#9fa9aa",
       "kind": "estate",
@@ -212,8 +262,8 @@
     },
     {
       "id": "car11",
-      "route": "outer",
-      "offset": 0.72,
+      "route": "diagonal-loop",
+      "offset": 0.67,
       "colour": "#b3b09a",
       "kind": "van",
       "speed": 81,
@@ -241,5 +291,13 @@
     "compact": "assets/vehicles/maluch.png",
     "estate": "assets/vehicles/polonez.png",
     "van": "assets/vehicles/zuk.png"
-  }
+  },
+  "oneWayLinks": [
+    {
+      "from": "A",
+      "to": "B",
+      "laneOffset": 0,
+      "mergeAtEnd": true
+    }
+  ]
 }

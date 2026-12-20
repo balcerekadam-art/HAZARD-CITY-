@@ -8,12 +8,12 @@ const traffic=JSON.parse(readFileSync(new URL('../data/traffic/the-heart.json',i
 const staticObstacles=obstacleList(map), player=makeVehicle(map);
 test('all civilian paths stay clear of static scenery and contain signal stop lines',()=>{
   for(const def of traffic.routes){
-    const r=compileRoute(def,traffic);assert.ok(r.stops.length>=4,def.id+' has sufficient stops');
+    const r=compileRoute(def,traffic);assert.ok(r.stops.length>=3,def.id+' has sufficient stops');
     for(let s=0;s<r.length;s+=4)assert.ok(!collides(sampleRoute(r,s),{length:46,width:24},map.world,staticObstacles),def.id+' intersects scenery at '+s);
   }
 });
 test('opposing perpendicular signal phases have clearance and never share green',()=>{
-  for(const i of traffic.intersections){
+  for(const i of traffic.intersections.filter(i=>!i.kind||i.kind==='signal')){
     const states=new Set();
     for(let t=0;t<45;t+=.1){const ew=signalState(i,t,traffic.signalTiming,'ew'),ns=signalState(i,t,traffic.signalTiming,'ns');assert.ok(ew==='red'||ns==='red');states.add(ew);}
     assert.deepEqual(states,new Set(['green','amber','red']));

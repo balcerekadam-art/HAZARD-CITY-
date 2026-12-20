@@ -1,9 +1,9 @@
 // Original, deterministic arcade traffic. Route geometry and timings are editable JSON.
 import {collides} from './collision.js';
+import {buildRoutePoints,zoneContains} from './road-network.js';
 const mod = (x,n) => ((x%n)+n)%n;
 const approach = (v,target,d) => v<target?Math.min(v+d,target):Math.max(v-d,target);
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
-const unit = (a,b) => {const d=distance(a,b);return {x:(b.x-a.x)/d,y:(b.y-a.y)/d};};
 const add = (a,b,k=1) => ({x:a.x+b.x*k,y:a.y+b.y*k});
 const DIMENSIONS = {compact:{length:35,width:20},estate:{length:43,width:22},van:{length:46,width:24}};
 const BRAKE=170, ACCEL=66, GAP=5;
@@ -29,20 +29,7 @@ function entryFraction(a,b,box) {
 }
 
 export function compileRoute(def,traffic) {
-  const centers=def.corners.map(id=>{
-    const i=traffic.intersections.find(x=>x.id===id);if(!i)throw new Error('Unknown intersection '+id);return i;
-  });
-  const corners=centers.map((p,i)=>{
-    const inbound=unit(centers[mod(i-1,centers.length)],p),outbound=unit(p,centers[(i+1)%centers.length]);
-    return {x:p.x-(inbound.y+outbound.y)*traffic.laneOffset,y:p.y+(inbound.x+outbound.x)*traffic.laneOffset};
-  });
-  const points=[];
-  corners.forEach((corner,i)=>{
-    const prev=corners[mod(i-1,corners.length)],next=corners[(i+1)%corners.length];
-    const radius=traffic.turnRadius;
-    const a=add(corner,unit(corner,prev),radius),b=add(corner,unit(corner,next),radius);
-    for(let j=0;j<=8;j++){const t=j/8,u=1-t;points.push({x:u*u*a.x+2*u*t*corner.x+t*t*b.x,y:u*u*a.y+2*u*t*corner.y+t*t*b.y});}
-  });
+  const {points,zones:zoneDefs}=buildRoutePoints(def,traffic);
   let length=0;
   const segments=points.map((a,i)=>{
     const b=points[(i+1)%points.length],len=distance(a,b),s=length;length+=len;
@@ -50,6 +37,7 @@ export function compileRoute(def,traffic) {
   });
   const stops=[];
   for(const intersection of traffic.intersections){
+    if(intersection.kind&&intersection.kind!=='signal')continue;
     const h=intersection.halfSize+28;
     const box={x:intersection.x-h,y:intersection.y-h,w:2*h,h:2*h};
     for(const seg of segments){
@@ -59,7 +47,8 @@ export function compileRoute(def,traffic) {
     }
   }
   stops.sort((a,b)=>a.s-b.s);
-  return {id:def.id,length,segments,stops};
+  const zones=zoneDefs.map(z=>({...z,s:segments[z.startIndex].s,span:segments[z.endIndex].s-segments[z.startIndex].s,speed:z.speed??z.junction.speed}));
+  return {id:def.id,length,segments,stops,zones};
 }
 export function sampleRoute(route,s) {
   s=mod(s,route.length);
@@ -121,10 +110,10 @@ export class TrafficSimulation{
     for(let i=0;i<this.cars.length;i++){
       const c=this.cars[i],route=c.route,settings=this.config.yielding;
       const occupied=b=>overlaps(b,playerBox)||boxes.some((o,j)=>j!==i&&overlaps(b,o));
-      const safePose=pose=>!occupied(vehicleBounds(pose,c.length,c.width))&&(!pose.lateral||!this.map||!collides(pose,c,this.map.world,this.staticObstacles));
+      const safePose=pose=>!occupied(vehicleBounds(pose,c.length,c.width))&&(!this.map||!collides(pose,c,this.map.world,this.staticObstacles));
       const base=sampleRoute(route,c.s);
-      const aheadToStop=Math.min(...route.stops.map(stop=>mod(stop.s-c.s,route.length)));
-      const awayFromJunction=!settings||this.config.intersections.every(j=>Math.hypot(base.x-j.x,base.y-j.y)>settings.junctionBuffer);
+      const aheadToStop=Math.min(...[...route.stops,...route.zones].map(stop=>mod(stop.s-c.s,route.length)));
+      const awayFromJunction=!settings||this.config.intersections.every(j=>Math.hypot(base.x-j.x,base.y-j.y)>Math.max(settings.junctionBuffer,j.entryDistance??0));
       if(settings){
         const sees=approachDetected(c,player,emergency,settings);
         const delay=settings.reactions[c.behaviour]??settings.reactions.average;
@@ -156,6 +145,22 @@ export class TrafficSimulation{
           limit=Math.max(0,ahead-.15);reason='signal';
         }
       }
+      // Controlled merge zones. Circulating roundabout traffic gets precedence.
+      // Initial conservative reservation: only one NPC enters each circle at a time.
+      let zoneLimit=Infinity;
+      for(const zone of route.zones){
+        const ahead=mod(zone.s-c.s,route.length),inside=zoneContains(route,zone,c.s);
+        if(inside)zoneLimit=Math.min(zoneLimit,zone.speed);
+        else if(ahead<160)zoneLimit=Math.min(zoneLimit,Math.sqrt(zone.speed**2+2*BRAKE*ahead));
+        if(inside||ahead>horizon+2)continue;
+        const j=zone.junction;
+        const busy=zone.kind==='roundabout'?
+          this.cars.some(other=>other!==c&&other.route.zones.some(z=>z.junction.id===j.id&&zoneContains(other.route,z,other.s)))||
+          Math.hypot(player.x-j.x,player.y-j.y)<j.outerRadius+15:
+          this.cars.some(other=>other!==c&&Math.hypot(other.x-j.x,other.y-j.y)<108)||
+          Math.hypot(player.x-j.x,player.y-j.y)<108;
+        if(busy&&ahead<limit){limit=Math.max(0,ahead-.15);reason=zone.kind==='roundabout'?'roundabout':'merge';}
+      }
       // An offset car that cannot rejoin yet must wait before the junction.
       if(settings&&c.lateral>0&&!c.manoeuvre&&aheadToStop<=settings.manoeuvreDistance+20){
         limit=Math.min(limit,Math.max(0,aheadToStop-8));reason='traffic';
@@ -169,7 +174,7 @@ export class TrafficSimulation{
         }
       }
       const yieldLimit=c.manoeuvre?settings.manoeuvreSpeed:(c.yielding?(c.behaviour==='panicked'?0:settings.slowSpeed):Infinity);
-      const target=Math.min(c.maxSpeed,yieldLimit,Number.isFinite(limit)?Math.sqrt(2*BRAKE*limit):Infinity);
+      const target=Math.min(c.maxSpeed,yieldLimit,zoneLimit,Number.isFinite(limit)?Math.sqrt(2*BRAKE*limit):Infinity);
       c.speed=approach(c.speed,target,(target<c.speed?BRAKE:ACCEL)*dt);
       const travel=Math.min(c.speed*dt,limit);
       const nextS=mod(c.s+travel,route.length),next=manoeuvrePose(c,travel);

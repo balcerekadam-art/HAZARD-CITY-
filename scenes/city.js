@@ -1,6 +1,7 @@
 import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js';
 import {TrafficSimulation,signalState} from '../engine/traffic.js';
 import {createMinimap} from '../engine/minimap.js';
+import {drawRoadSurfaces,drawComplexMarkings,nearComplexJunction} from './road-visuals.js';
 import {createTrafficVisuals,createBeaconVisual,createImpactVisual,fitVehicleSprite} from './traffic-visuals.js';
 
 // All styling here is deliberately provisional. Collision dimensions come from map data.
@@ -16,29 +17,29 @@ function drawMap(scene,map){
     const val=(x*13+y*17)%19;
     g.fillStyle(val%2?0x758064:0x485743,0.28).fillRect(x+val%11,y+val%7,3+val%5,2);
   }
-  for(const r of map.roads)g.fillStyle(0xa6a49a).fillRect(r.x-12,r.y-12,r.w+24,r.h+24);
-  for(const r of map.roads)g.fillStyle(r.kind==='yard'?0x777a76:0x42494c).fillRect(r.x,r.y,r.w,r.h);
+  drawRoadSurfaces(g,map);
   for(const r of map.roads.filter(r=>!r.kind)){
     const horizontal=r.w>r.h, length=horizontal?r.w:r.h;
     const crosses=map.roads.filter(o=>!o.kind && (o.w>o.h)!==horizontal);
     for(let d=0;d<length-15;d+=38){
       const x=horizontal?r.x+d:r.x+r.w/2,y=horizontal?r.y+r.h/2:r.y+d;
-      if(crosses.some(o=>x>=o.x-22&&x<=o.x+o.w+22&&y>=o.y-22&&y<=o.y+o.h+22))continue;
+      if(nearComplexJunction(map,x,y)||crosses.some(o=>x>=o.x-22&&x<=o.x+o.w+22&&y>=o.y-22&&y<=o.y+o.h+22))continue;
       line(g,0xbfbda7,2,x,y,x+(horizontal?19:0),y+(horizontal?0:19),0.8);
     }
     // Pavement edge strip with curb marks away from junctions.
     for(let d=8;d<length-8;d+=36){
       for(const side of [-1,1]){
         const x=horizontal?r.x+d:(side<0?r.x-6:r.x+r.w+6),y=horizontal?(side<0?r.y-6:r.y+r.h+6):r.y+d;
-        if(crosses.some(o=>x>=o.x-12&&x<o.x+o.w+12&&y>=o.y-12&&y<o.y+o.h+12))continue;
+        if(nearComplexJunction(map,x,y)||crosses.some(o=>x>=o.x-12&&x<o.x+o.w+12&&y>=o.y-12&&y<o.y+o.h+12))continue;
         line(g,0x74776f,1,x-(horizontal?0:4),y-(horizontal?4:0),x+(horizontal?0:4),y+(horizontal?4:0),0.65);
       }
     }
   }
   // Zebra crossings at selected junctions, wholly within the carriageway.
-  for(const [x,y] of [[1050,825],[1800,1275],[300,825],[1050,395]]){
+  for(const [x,y] of [[1050,700],[1800,1275],[300,825],[1050,395]]){
     for(let i=0;i<8;i++)g.fillStyle(0xcfd0bf,0.75).fillRect(x+12+i*16,y+25,8,18);
   }
+  drawComplexMarkings(scene,g,map);
   for(const b of map.blocks){
     const {x,y,w,h,kind}=b;
     g.fillStyle(0x1e2926,0.43).fillRect(x+10,y+13,w,h);
@@ -187,6 +188,6 @@ export class CityScene extends Phaser.Scene{
   snapshot(){
     if(!this.ready)return {ready:false};
     const camera=this.cameras.main;
-    return {ready:true,...this.v,collisions:this.hits,camera:{x:camera.scrollX,y:camera.scrollY},map:this.map.id,traffic:this.traffic.snapshot(),simulationTime:this.traffic.time,emergency:this.emergency.read(),signals:this.trafficConfig.intersections.map(i=>({id:i.id,ew:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ew'),ns:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ns')}))};
+    return {ready:true,...this.v,collisions:this.hits,camera:{x:camera.scrollX,y:camera.scrollY},map:this.map.id,traffic:this.traffic.snapshot(),simulationTime:this.traffic.time,emergency:this.emergency.read(),signals:this.trafficConfig.intersections.filter(i=>!i.kind||i.kind==='signal').map(i=>({id:i.id,ew:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ew'),ns:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ns')}))};
   }
 }

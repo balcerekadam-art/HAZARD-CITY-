@@ -26,6 +26,19 @@ function contact(a,b){
   return {depth:min,normal};
 }
 
+// Exact circle versus oriented rectangle contact for kerbed roundabout islands.
+function circleContact(a,o){
+  const d={x:o.x-a.x,y:o.y-a.y},lx=dot(d,a.u),ly=dot(d,a.v);
+  const x=Math.max(-a.a,Math.min(a.a,lx)),y=Math.max(-a.b,Math.min(a.b,ly));
+  const dx=x-lx,dy=y-ly,len=Math.hypot(dx,dy);
+  if(len>=o.radius)return null;
+  let nx,ny,depth;
+  if(len>1e-8){nx=dx/len;ny=dy/len;depth=o.radius-len;}
+  else if(a.a-Math.abs(lx)<a.b-Math.abs(ly)){nx=lx>=0?-1:1;ny=0;depth=o.radius+a.a-Math.abs(lx);}
+  else{nx=0;ny=ly>=0?-1:1;depth=o.radius+a.b-Math.abs(ly);}
+  return {depth,normal:{x:nx*a.u.x+ny*a.v.x,y:nx*a.u.y+ny*a.v.y}};
+}
+
 export function contactAt(vehicle,config,world,obstacles){
   const a=shape(vehicle,config.length,config.width);
   const hits=[];
@@ -34,6 +47,7 @@ export function contactAt(vehicle,config,world,obstacles){
   if(a.y-a.ey<0)hits.push({depth:a.ey-a.y,normal:{x:0,y:1}});
   if(a.y+a.ey>world.height)hits.push({depth:a.y+a.ey-world.height,normal:{x:0,y:-1}});
   for(const o of obstacles){
+    if(o.radius){const c=circleContact(a,o);if(c)hits.push({...c,obstacle:o});continue;}
     if(!o.pose&&(a.x+a.ex<=o.x||a.x-a.ex>=o.x+o.w||a.y+a.ey<=o.y||a.y-a.ey>=o.y+o.h))continue;
     const c=contact(a,obstacleShape(o));
     if(c)hits.push({...c,obstacle:o});

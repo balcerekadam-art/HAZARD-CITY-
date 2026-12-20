@@ -30,6 +30,7 @@ export function createTrafficVisuals(scene,simulation){
   }
   const heads=[],marks=scene.add.graphics().setDepth(1);
   for(const i of simulation.config.intersections){
+    if(i.kind&&i.kind!=='signal')continue;
     const h=i.halfSize, a=h+12, edge=h+4;
     for(const [x,y,axis] of [[i.x-a,i.y+a,'ew'],[i.x+a,i.y-a,'ew'],[i.x+a,i.y+a,'ns'],[i.x-a,i.y-a,'ns']]){
       scene.add.rectangle(x+2,y+2,14,30,0x151b1c,.4).setDepth(3);
