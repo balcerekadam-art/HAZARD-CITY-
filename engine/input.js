@@ -1,0 +1,29 @@
+const keys = Object.freeze({ArrowUp:'forward',KeyW:'forward',ArrowDown:'reverse',KeyS:'reverse',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'handbrake'});
+export function createInput(reset) {
+  const keyboard = new Set(), pointers = new Map();
+  const buttons = [...document.querySelectorAll('[data-control]')];
+  const read = () => {
+    const active = new Set([...keyboard].map(code=>keys[code]));
+    for (const control of pointers.values()) active.add(control);
+    return Object.fromEntries(['forward','reverse','left','right','handbrake'].map(k=>[k,active.has(k)]));
+  };
+  const refresh = () => {
+    const input=read();
+    for(const button of buttons) button.classList.toggle('active',input[button.dataset.control]);
+  };
+  const clear=()=>{keyboard.clear();pointers.clear();refresh();};
+  window.addEventListener('keydown',e=>{
+    if(keys[e.code]){e.preventDefault();keyboard.add(e.code);refresh();}
+    if(e.code==='KeyR'&&!e.repeat){e.preventDefault();clear();reset();}
+  });
+  window.addEventListener('keyup',e=>{if(keys[e.code]){e.preventDefault();keyboard.delete(e.code);refresh();}});
+  for(const button of buttons){
+    button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);pointers.set(e.pointerId,button.dataset.control);refresh();});
+    for(const event of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(event,e=>{pointers.delete(e.pointerId);refresh();});
+    button.addEventListener('contextmenu',e=>e.preventDefault());
+  }
+  window.addEventListener('blur',clear);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
+  document.getElementById('reset').addEventListener('click',()=>{clear();reset();});
+  return {read,clear};
+}

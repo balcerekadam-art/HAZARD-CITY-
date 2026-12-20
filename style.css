@@ -1,0 +1,29 @@
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#191d20;color:#e8e5de;--accent:#f06442}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;min-height:0;padding:max(0px,env(safe-area-inset-top)) max(0px,env(safe-area-inset-right)) max(0px,env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}
+.topbar{height:60px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;border-bottom:1px solid #44494a;background:#202529}
+.brand{display:grid;gap:2px}.brand strong{font-size:21px;letter-spacing:1.5px;line-height:1}.brand strong span{color:var(--accent)}
+small{font-size:10px;letter-spacing:.7px;color:#a6aeaf}.location{font-size:12px;text-align:center;letter-spacing:1.2px;font-weight:700}.location small{display:block;font-weight:400;margin:2px 0}.live-dot{display:inline-block;background:#8dda93;width:7px;height:7px;border-radius:50%;box-shadow:0 0 8px #8dda9366}
+button{color:#e8e5de;border:1px solid #626b6d;background:#363e41;border-radius:7px;cursor:pointer;font:inherit;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:focus-visible{outline:2px solid #ffc982;outline-offset:3px}
+.reset{padding:9px 12px;font-size:15px;display:flex;gap:8px;align-items:center}.reset kbd{font-size:11px;color:#a6aeaf;border:1px solid #626b6d;border-radius:3px;padding:1px 5px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#game-shell{position:relative;flex:1;min-height:0;overflow:hidden;background:#101416}
+#game{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;touch-action:none}
+#game canvas{display:block;max-width:100%;max-height:100%;touch-action:none}
+.game-hud{position:absolute;top:14px;left:14px;display:flex;gap:9px;align-items:flex-start;pointer-events:none}
+.speed,#status{background:#161b1de8;border:1px solid #6b747078;border-radius:6px;box-shadow:0 3px 12px #0005}
+.speed{display:flex;align-items:baseline;gap:7px;padding:8px 11px}.speed #speed{font-weight:750;font-size:27px;font-variant-numeric:tabular-nums;line-height:1}.speed .gear{color:#ffc982;font-weight:700;border-left:1px solid #707777;padding-left:9px}
+#status{padding:10px 12px;font-size:13px;color:#ddd9ce}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:#171c20;font-size:16px;text-align:center;padding:24px;z-index:5}
+#loading[hidden]{display:none}
+.controls{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#202529;border-top:1px solid #44494a}
+.control-group{display:flex;gap:8px}
+.control-group button{min-width:76px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:700;box-shadow:0 3px 0 #111719}
+.control-group button span{font-size:23px;line-height:1}.control-group button small{color:#c4c9c7;font-size:9px;letter-spacing:.35px}
+.control-group button[data-control=forward]{background:#374f43;border-color:#789682}.control-group button[data-control=reverse]{background:#57403b;border-color:#956a60}.control-group button.active{background:#a74834;color:white;box-shadow:0 1px 0 #111719;transform:translateY(2px);border-color:#fa987c}
+.control-guide{display:grid;text-align:center;gap:4px;line-height:1.2}.control-guide strong{font-size:11px;letter-spacing:1.2px}
+@media(max-width:720px){.topbar{height:50px;padding:6px 10px}.brand strong{font-size:16px}.brand small{font-size:8px}.location{font-size:10px}.location small{display:none}.reset{padding:7px 9px}.reset kbd{display:none}.controls{padding:9px 8px;gap:6px}.control-guide{display:none}.control-group{gap:5px}.control-group button{min-width:54px;height:60px}.control-group button small{font-size:8px}.game-hud{top:8px;left:8px}#status{font-size:11px;padding:8px}.speed #speed{font-size:22px}}
+@media(max-width:390px){.location{display:none}.control-group button{min-width:50px}.control-group{gap:4px}}
+@media(max-height:500px) and (orientation:landscape){.topbar{height:42px}.controls{padding:5px 12px}.control-group button{height:45px;min-width:70px;gap:2px}.control-group button span{font-size:17px}.brand strong{font-size:17px}.game-hud{top:6px;left:6px}}
