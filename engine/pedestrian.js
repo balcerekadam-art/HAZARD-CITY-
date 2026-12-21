@@ -23,12 +23,13 @@ export function canEnter(p,truck,vehicle,foot,world,obstacles){
 }
 export function stepPedestrian(p,input,dt,config,world,obstacles){
   const dx=Number(!!input.right)-Number(!!input.left),dy=Number(!!input.reverse)-Number(!!input.forward);
-  p.moving=false;
+  p.moving=false;p.running=false;p.moveSpeed=0;p.contact=null;
   if(!dx&&!dy)return p;
-  const amount=config.speed*dt/Math.hypot(dx,dy),x=p.x,y=p.y;
+  const speed=input.run?(config.runSpeed??config.speed*1.95):config.speed;
+  const amount=speed*dt/Math.hypot(dx,dy),x=p.x,y=p.y;
   p.facing=Math.atan2(dy,dx);
   const a=sweepMove(p,dx*amount,0,config,world,obstacles);p.x=a.x;
   const b=sweepMove(p,0,dy*amount,config,world,obstacles);p.y=b.y;
-  const travel=Math.hypot(p.x-x,p.y-y);p.moving=travel>1e-5;p.distance+=travel;
+  const travel=Math.hypot(p.x-x,p.y-y);p.moving=travel>1e-5;p.distance+=travel;p.running=!!input.run&&p.moving;p.gaitPhase=(p.gaitPhase??0)+travel/(p.running?4.8:3.4);p.moveSpeed=travel/dt;p.contact=a.hit?.obstacle?.id?a.hit:b.hit?.obstacle?.id?b.hit:null;
   return p;
 }

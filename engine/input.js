@@ -1,11 +1,11 @@
-const keys = Object.freeze({ArrowUp:'forward',KeyW:'forward',ArrowDown:'reverse',KeyS:'reverse',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'handbrake'});
-export function createInput(reset,interact) {
+const keys = Object.freeze({ArrowUp:'forward',KeyW:'forward',ArrowDown:'reverse',KeyS:'reverse',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'handbrake',ShiftLeft:'run',ShiftRight:'run'});
+export function createInput(reset,interact,inventory) {
   const keyboard = new Set(), pointers = new Map();
   const buttons = [...document.querySelectorAll('[data-control]')];
   const read = () => {
     const active = new Set([...keyboard].map(code=>keys[code]));
     for (const control of pointers.values()) active.add(control);
-    return Object.fromEntries(['forward','reverse','left','right','handbrake'].map(k=>[k,active.has(k)]));
+    return Object.fromEntries(['forward','reverse','left','right','handbrake','run'].map(k=>[k,active.has(k)]));
   };
   const refresh = () => {
     const input=read();
@@ -15,6 +15,7 @@ export function createInput(reset,interact) {
   window.addEventListener('keydown',e=>{
     if(keys[e.code]){e.preventDefault();keyboard.add(e.code);refresh();}
     if(e.code==='KeyE'&&!e.repeat){e.preventDefault();clear();interact();}
+    if(e.code==='KeyI'&&!e.repeat){e.preventDefault();clear();inventory?.();}
     if(e.code==='KeyR'&&!e.repeat){e.preventDefault();clear();reset();}
   });
   window.addEventListener('keyup',e=>{if(keys[e.code]){e.preventDefault();keyboard.delete(e.code);refresh();}});
@@ -28,5 +29,6 @@ export function createInput(reset,interact) {
   document.getElementById('reset').addEventListener('click',()=>{clear();reset();});
   document.getElementById('restart-test')?.addEventListener('click',()=>{clear();reset();});
   for(const id of ['interact','exit-wreck','close-equipment'])document.getElementById(id)?.addEventListener('click',()=>{clear();interact();});
+  document.getElementById('inventory')?.addEventListener('click',()=>{clear();inventory?.();});
   return {read,clear};
 }

@@ -8,7 +8,7 @@ export function createPedestrianVisual(scene,config){
     g.clear();g.setVisible(!!p&&!art&&!hidden);art?.setVisible(!!p&&!hidden);if(!p)return;
     g.setPosition(p.x,p.y).setRotation(p.facing).setAlpha(p.opacity??1);
     if(art){
-      const key=p.moving&&frames.length?frames[Math.floor(p.distance/2.5)%frames.length]:idle;
+      const key=p.moving&&frames.length?frames[Math.floor(p.gaitPhase??p.distance/3.4)%frames.length]:idle;
       if(art.texture.key!==key)art.setTexture(key);
       art.setPosition(p.x,p.y).setRotation(p.facing).setAlpha(p.opacity??1).setScale((config.visualSize??Math.max(config.length,config.width)*1.3)/Math.max(art.width,art.height));return;
     }

@@ -1,3 +1,4 @@
+import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js';
 import {stepPedestrian,footConfig} from '../engine/pedestrian.js';
 import {nearbyFixture} from '../engine/game-state.js';
 import {createPedestrianVisual} from './pedestrian-visuals.js';
@@ -53,7 +54,7 @@ function drawInterior(scene,map){
 }
 export class InteriorScene extends Phaser.Scene{
   constructor(map,vocabulary,input,shared,pedestrian,city){
-    super('INTERIOR');Object.assign(this,{map,vocabulary,controls:input,shared,foot:{...footConfig,...pedestrian,speed:45,visualSize:26},city});this.entries=new Map(vocabulary.entries.map(e=>[e.id,e]));
+    super('INTERIOR');Object.assign(this,{map,vocabulary,controls:input,shared,foot:{...footConfig,...pedestrian,visualSize:26},city});this.entries=new Map(vocabulary.entries.map(e=>[e.id,e]));
   }
   preload(){if(this.map.floorSprite&&!this.textures.exists("station-floor"))this.load.image("station-floor",this.map.floorSprite);}
   create(){
@@ -61,7 +62,8 @@ export class InteriorScene extends Phaser.Scene{
     this.obstacles=[...this.map.walls,...this.map.fixtures];drawInterior(this,this.map);
     this.visual=createPedestrianVisual(this,this.foot);
     this.visual.render(this.p);
-    this.marker=this.add.graphics().setDepth(4);
+    this.marker=this.add.graphics().setDepth(4);this.dropVisual=this.add.graphics().setDepth(8);
+    document.getElementById("fixture-loadout").onclick=()=>{const t=this.target();if(t?.fixture){this.closeItem();this.loadoutUI.open({location:"INTERIOR",position:{x:this.p.x,y:this.p.y},fixture:t.fixture.id});}};
     const cam=this.cameras.main;cam.setBackgroundColor('#1b2326').setBounds(0,0,this.map.world.width,this.map.world.height);
     this.fit=()=>{const {width,height}=this.scale.gameSize;cam.setZoom(height>width?Math.max(1.1,Math.min(2.8,height/this.map.world.height*1.1)):Math.max(.9,Math.min(2.5,Math.min(width/430,height/285))));};
     this.fit();this.scale.on('resize',this.fit);this.events.once('shutdown',()=>{this.scale.off('resize',this.fit);this.active=false;this.closeItem();});
@@ -69,7 +71,7 @@ export class InteriorScene extends Phaser.Scene{
     this.shared.location='INTERIOR';this.shared.visits++;
     document.body.dataset.location='interior';document.body.dataset.mode='on-foot';
     set('location-name','FIRE STATION 01');set('location-detail','Hazardovice · Station interior');
-    set('control-mode','FIRE STATION');set('control-help','WASD / arrows · E: inspect / exit');
+    set('control-mode','FIRE STATION');set('control-help','WASD / arrows · Shift: run · I: inventory · E: inspect / exit');
     this.controls.clear();this.renderHud();
   }
   closeItem(){this.openItem=null;document.getElementById('equipment-card').hidden=true;}
@@ -77,6 +79,7 @@ export class InteriorScene extends Phaser.Scene{
     if(Math.hypot(this.p.x-this.map.exit.x,this.p.y-this.map.exit.y)<=this.map.exit.range)return {kind:'exit'};
     const fixture=nearbyFixture(this.p,this.map.fixtures);return fixture?{kind:'fixture',fixture,entry:this.entries.get(fixture.vocabulary)}:null;
   }
+  toggleInventory(){if(!this.active||this.exiting)return;const t=this.target();this.closeItem();this.loadoutUI.toggle({location:"INTERIOR",position:{x:this.p.x,y:this.p.y},fixture:t?.fixture?.id});}
   toggleInteraction(){
     if(!this.active||this.exiting)return;
     if(this.openItem){this.closeItem();this.renderHud();return;}
@@ -87,12 +90,14 @@ export class InteriorScene extends Phaser.Scene{
     if(!target.entry)return;
     this.openItem=target.entry.id;this.shared.inspected.add(target.entry.id);
     set('equipment-term',target.entry.term);set('equipment-definition',target.entry.definition);set('equipment-polish',target.entry.polish);
+    document.getElementById('fixture-loadout').hidden=!this.shared.loadout.config.items.some(i=>i.fixture===target.fixture.id);
     document.getElementById('equipment-card').hidden=false;this.renderHud();
   }
-  resetTest(){if(!this.active)return;this.closeItem();this.scene.stop();this.city.returnFromInterior(true);}
+  resetTest(){if(!this.active)return;this.closeItem();this.loadoutUI.close();this.scene.stop();this.city.returnFromInterior(true);}
   renderHud(){
     const t=this.target();
-    set('speed',this.p.moving?'16':'0');set('gear','FOOT');
+    set('speed',Math.round((this.p.moveSpeed??0)*.36));set('gear',this.p.running?'RUN':'FOOT');renderLoadoutHUD(this.shared);
+    document.getElementById('inventory').firstChild.textContent='INVENTORY ';
     set('status',this.exiting?'Leaving the station…':t?.kind==='exit'?'Fire station · Exit':t?.entry?'Inspect · '+t.entry.term:'Firefighter · Explore the station');
     set('interact-label',this.openItem?'CLOSE':this.exiting?'LEAVING…':t?.kind==='exit'?'EXIT STATION':t?.entry?'INSPECT':'INTERACT');
     document.getElementById('interact').disabled=this.exiting||(!t&&!this.openItem);
@@ -104,10 +109,11 @@ export class InteriorScene extends Phaser.Scene{
     if(!this.active||this.exiting)return;
     this.accumulator+=Math.min(delta/1000,.1);
     while(this.accumulator>=1/120){
-      stepPedestrian(this.p,this.openItem?{}:this.controls.read(),1/120,this.foot,this.map.world,this.obstacles);
+      this.shared.health.tick(1/120);
+      stepPedestrian(this.p,this.openItem||this.loadoutUI.active?{}:this.controls.read(),1/120,this.foot,this.map.world,this.obstacles);
       this.accumulator-=1/120;
     }
-    this.visual.render(this.p);this.renderHud();
+    drawDroppedItems(this.dropVisual,this.shared.loadout,"INTERIOR");this.visual.render(this.p);this.renderHud();
   }
   snapshot(){return this.active?{id:this.map.id,player:{...this.p},openItem:this.openItem,progress:this.shared.snapshot()}:null;}
 }

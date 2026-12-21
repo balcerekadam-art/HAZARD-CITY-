@@ -106,7 +106,8 @@ export class TrafficSimulation{
   step(dt,player,playerConfig,emergency={beacons:false,siren:false},foot=null) {
     this.time+=dt;
     const playerBox=vehicleBounds(player,playerConfig.length,playerConfig.width,1);
-    const footBox=foot?vehicleBounds(foot.pose,foot.length,foot.width,2):null;
+    const impactFoot=typeof foot?.onImpact==='function'?foot:null;
+    const footBox=foot&&!impactFoot?vehicleBounds(foot.pose,foot.length,foot.width,2):null;
     // Sequential reservations mean two cars cannot occupy the same space in one tick.
     const boxes=this.cars.map(c=>vehicleBounds(c,c.length,c.width));
     for(let i=0;i<this.cars.length;i++){
@@ -175,12 +176,23 @@ export class TrafficSimulation{
           break;
         }
       }
+      // A pedestrian who suddenly enters a lane can be hit before braking finishes.
+      // Keep other vehicle and cab-animation reservations unchanged.
+      let footDistance=Infinity;
+      if(impactFoot&&Math.hypot(c.x-impactFoot.pose.x,c.y-impactFoot.pose.y)<horizon+c.length+25){
+        for(let d=0;d<=horizon+5;d+=2){
+          if(collides(manoeuvrePose(c,d),c,this.map?.world??{width:1e9,height:1e9},[impactFoot])){footDistance=d;break;}
+        }
+      }
+      c.footReaction=Number.isFinite(footDistance)?(c.footReaction??0)+dt:0;
+      if(c.footReaction>=.24){limit=Math.min(limit,Math.max(0,footDistance-2));reason=Number.isFinite(footDistance)?'pedestrian':reason;}
       const yieldLimit=c.manoeuvre?settings.manoeuvreSpeed:(c.yielding?(c.behaviour==='panicked'?0:settings.slowSpeed):Infinity);
       const target=Math.min(c.maxSpeed,yieldLimit,zoneLimit,Number.isFinite(limit)?Math.sqrt(2*BRAKE*limit):Infinity);
       c.speed=approach(c.speed,target,(target<c.speed?BRAKE:ACCEL)*dt);
       const travel=Math.min(c.speed*dt,limit);
       const nextS=mod(c.s+travel,route.length),next=manoeuvrePose(c,travel);
       const nextBox=vehicleBounds(next,c.length,c.width);
+      if(impactFoot&&collides(next,c,this.map?.world??{width:1e9,height:1e9},[impactFoot])){impactFoot.onImpact(c.speed,c.id);c.speed=0;c.vx=0;c.vy=0;c.waiting='pedestrian';continue;}
       if(!safePose(next)){c.speed=0;c.vx=0;c.vy=0;c.waiting='traffic';continue;}
       const vx=(next.x-c.x)/dt,vy=(next.y-c.y)/dt;
       Object.assign(c,next,{s:nextS,vx,vy,waiting:reason==='clear'&&(c.yielding||c.manoeuvre)?'yielding':reason});

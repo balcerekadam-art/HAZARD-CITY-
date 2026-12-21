@@ -1,3 +1,6 @@
+import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js';
+import {nearCompartment} from '../engine/loadout.js';
+import {movingCarImpact} from '../engine/person-health.js';
 import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js';
 import {TrafficSimulation,signalState} from '../engine/traffic.js';
 import {footConfig,stepPedestrian,truckBody,pedestrianBody} from '../engine/pedestrian.js';
@@ -148,6 +151,7 @@ export class CityScene extends Phaser.Scene{
       this.add.rectangle(e.x,e.y+3,23,5,0xceb975).setDepth(2);
       this.add.text(e.x,e.y+14,'ENTRANCE',{fontFamily:'Arial',fontSize:'9px',fontStyle:'bold',color:'#f9edc3',backgroundColor:'#40483d',padding:{x:3,y:2}}).setOrigin(.5).setDepth(2);
     }
+    this.dropVisual=this.add.graphics().setDepth(8);
     this.footVisual=createPedestrianVisual(this,this.footConfig);
     this.fitCamera = () => {
       const {width,height}=this.scale.gameSize;
@@ -164,7 +168,7 @@ export class CityScene extends Phaser.Scene{
   }
   resetVehicle(){
     if(!this.ready)return;
-    this.mode='driving';this.pedestrian=null;this.notice='';this.noticeUntil=0;this.transition=null;this.enteringInterior=false;this.shared.reset();
+    this.mode='driving';this.pedestrian=null;this.notice='';this.noticeUntil=0;this.transition=null;this.enteringInterior=false;this.shared.reset();this.loadoutUI.close();
     this.cameras.main.off('camerafadeoutcomplete');this.cameras.main.resetFX();this.doorVisual(this.v,null,0);
     this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);this.emergency.setDisabled(false);this.emergency.reset();this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);this.switchMode("driving");this.renderTruck();this.footVisual.render(null);this.cameras.main.centerOn(this.v.x,this.v.y);this.trafficVisuals(this.traffic);this.renderHud();
   }
@@ -177,11 +181,12 @@ export class CityScene extends Phaser.Scene{
     this.fitCamera();
     const foot=mode==='on-foot';
     document.querySelector('[data-control="handbrake"]').hidden=foot;
+    document.querySelector('[data-control="run"]').hidden=!foot;document.getElementById('inventory').hidden=!foot;
     for(const [control,label,description] of [['forward',foot?'UP':'ACCEL.',foot?'Walk up':'Accelerate'],['reverse',foot?'DOWN':'BRAKE / R',foot?'Walk down':'Brake or reverse'],['left','LEFT',foot?'Walk left':'Steer left'],['right','RIGHT',foot?'Walk right':'Steer right']]){
       const button=document.querySelector('[data-control="'+control+'"]');button.querySelector('small').textContent=label;button.setAttribute('aria-label',description);
     }
     document.getElementById('control-mode').textContent=foot?'ON FOOT':'DRIVING RANGE';
-    document.getElementById('control-help').textContent=foot?'WASD / arrows · E: interact':'WASD / arrows · Space: handbrake · B: lights · H: siren · E: exit';
+    document.getElementById('control-help').textContent=foot?'WASD / arrows · Shift: run · I: inventory · E: interact':'WASD / arrows · Space: handbrake · B: lights · H: siren · E: exit';
   }
   enterInterior(entrance){
     if(entrance.destination!=='station-01')return;
@@ -196,8 +201,13 @@ export class CityScene extends Phaser.Scene{
     if(reset){this.resetVehicle();return;}
     this.switchMode('on-foot');this.cameras.main.fadeIn(180,0,0,0);this.renderHud();
   }
+  toggleInventory(){
+    if(this.mode!=='on-foot'||this.transition||this.enteringInterior||this.shared.health.value<=0)return;
+    const p=this.pedestrian, compartment=nearCompartment(p,this.v,this.config);
+    this.loadoutUI.toggle({location:'CITY',position:{x:p.x,y:p.y},compartment});
+  }
   toggleInteraction(){
-    if(!this.ready||this.transition||this.enteringInterior)return;
+    if(!this.ready||this.transition||this.enteringInterior||this.shared.health.value<=0)return;
     const obstacles=[...this.obstacles,...this.traffic.collisionBodies];
     const notify=message=>{this.notice=message;this.noticeUntil=this.traffic.time+2.5;this.renderHud();};
     if(this.mode==='on-foot'){
@@ -231,12 +241,17 @@ export class CityScene extends Phaser.Scene{
     let input=this.controls.read();const step=1/120;
     while(this.accumulator>=step){
       const wasDestroyed=this.v.destroyed;
+      this.shared.health.tick(step);
+      if(this.shared.health.value<=0){this.accumulator=0;break;}
       if(this.transition){this.updateInteraction(step);input={};}
       else if(this.enteringInterior){/* lock walking while crossing the building doorway */}
       else if(this.mode==='driving')stepVehicle(this.v,input,step,this.config,this.map.world,[...this.obstacles,...this.traffic.collisionBodies]);
-      else stepPedestrian(this.pedestrian,input,step,this.footConfig,this.map.world,[...this.obstacles,...this.traffic.collisionBodies,truckBody(this.v,this.config)]);
+      else {
+        stepPedestrian(this.pedestrian,this.loadoutUI.active?{}:input,step,this.footConfig,this.map.world,[...this.obstacles,...this.traffic.collisionBodies,truckBody(this.v,this.config)]);
+        const impact=movingCarImpact(this.pedestrian.contact);if(impact>0)this.shared.health.hit(impact);
+      }
       if(this.v.destroyed&&!wasDestroyed)this.emergency.setDisabled(true);
-      this.traffic.step(step,this.v,this.config,this.emergency.read(),this.transition?interactionReservation(this.transition,this.footConfig):this.pedestrian?pedestrianBody(this.pedestrian,this.footConfig):null);
+      this.traffic.step(step,this.v,this.config,this.emergency.read(),this.transition?interactionReservation(this.transition,this.footConfig):this.pedestrian?(this.enteringInterior?pedestrianBody(this.pedestrian,this.footConfig):{...pedestrianBody(this.pedestrian,this.footConfig),onImpact:speed=>this.shared.health.hit(speed)}):null);
       if(this.v.impact){this.lastImpactDamage=this.v.impact.damage;this.impactFlash=.24;this.recentCollision=1.5;this.hits++;}
       else if(this.v.collided&&this.recentCollision<=0){this.lastImpactDamage=0;this.recentCollision=.65;}
       this.recentCollision=Math.max(0,this.recentCollision-step);
@@ -244,6 +259,8 @@ export class CityScene extends Phaser.Scene{
       this.accumulator-=step;
     }
     this.renderTruck();const composite=this.doorVisual(this.v,this.transition,this.doorAmount??0);this.footVisual.render(this.pedestrian,composite);
+    drawDroppedItems(this.dropVisual,this.shared.loadout,"CITY");
+    if(this.shared.health.value<=0){this.loadoutUI.close();this.controls.clear();}
     this.trafficVisuals(this.traffic);
     this.beaconVisual(this.v,this.emergency.read().beacons,this.traffic.time);
     this.collisionVisual(this.v,this.impactFlash,this.lastImpactDamage,this.traffic.time);
@@ -252,18 +269,21 @@ export class CityScene extends Phaser.Scene{
   }
   renderHud(){
     const set=(id,value)=>{const el=document.getElementById(id);if(el.textContent!==String(value))el.textContent=String(value);};
-    set('speed',Math.round(Math.abs(this.pedestrian?(this.pedestrian.moving?this.footConfig.speed:0):this.v.speed)/this.map.world.pixelsPerMetre*3.6));
-    set('gear',this.pedestrian?'FOOT':this.v.destroyed?'—':this.v.speed>1?'D':this.v.speed< -1?'R':'N');
+    set('speed',Math.round(Math.abs(this.pedestrian?(this.pedestrian.moving?(this.pedestrian.moveSpeed??this.footConfig.speed):0):this.v.speed)/this.map.world.pixelsPerMetre*3.6));
+    set('gear',this.pedestrian?(this.pedestrian.running?'RUN':'FOOT'):this.v.destroyed?'—':this.v.speed>1?'D':this.v.speed< -1?'R':'N');
     const emergency=this.emergency.read();
     const response=emergency.beacons&&emergency.siren;
     const nearby=this.traffic.cars.some(c=>c.yielding&&Math.hypot(c.x-this.v.x,c.y-this.v.y)<this.trafficConfig.yielding.range);
     const foot=this.mode==='on-foot';
     const near=foot&&Math.hypot(this.pedestrian.x-this.v.x,this.pedestrian.y-this.v.y)<60;
     const entrance=foot&&!this.transition?nearestEntrance(this.pedestrian,this.map.entrances):null;
-    const busy=this.transition||this.enteringInterior;
+    const busy=this.transition||this.enteringInterior||this.shared.health.value<=0;
+    renderLoadoutHUD(this.shared);
+    document.getElementById('inventory').disabled=!!busy;
+    document.getElementById('inventory').firstChild.textContent=foot&&nearCompartment(this.pedestrian,this.v,this.config)?'COMPARTMENT ':'INVENTORY ';
     document.getElementById('interact').disabled=!!busy;
     set('interact-label',this.transition?(this.transition.kind==='exit'?'EXITING…':'BOARDING…'):this.enteringInterior?'ENTERING…':entrance?'ENTER STATION':foot?'ENTER VEHICLE':'EXIT VEHICLE');
-    set('status',this.transition?(this.transition.kind==='exit'?'Exiting the cab…':'Boarding the cab…'):this.enteringInterior?'Entering the station…':entrance?'Fire station · Entrance':this.notice&&this.traffic.time<this.noticeUntil?this.notice:foot?(this.v.destroyed?'Firefighter · Vehicle disabled':near?'Firefighter · Near Unit 01':'Firefighter · On foot'):this.v.destroyed?'Unit 01 · Out of service':
+    set('status',this.shared.health.flash>0?'Impact · −'+this.shared.health.lastDamage+'% health':this.transition?(this.transition.kind==='exit'?'Exiting the cab…':'Boarding the cab…'):this.enteringInterior?'Entering the station…':entrance?'Fire station · Entrance':this.notice&&this.traffic.time<this.noticeUntil?this.notice:foot?(this.v.destroyed?'Firefighter · Vehicle disabled':near?'Firefighter · Near Unit 01':'Firefighter · On foot'):this.v.destroyed?'Unit 01 · Out of service':
       this.recentCollision>0?(this.lastImpactDamage>0?'Impact · −'+this.lastImpactDamage+'% condition':'Obstacle — manoeuvre clear'):
       response?(nearby?'Traffic yielding':'Unit 01 · Emergency response'):
       this.v.health<=30?'Critical condition':'Unit 01 · Free driving');

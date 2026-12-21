@@ -3,7 +3,7 @@ Emergency in Hazardovice!
 
 **RESPOND. RESCUE. REBUILD.**
 
-Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 006 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
+Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 007 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
 
 ## Play
 
@@ -30,9 +30,9 @@ From the fire station, drive east along Station Road to Central Roundabout. Fact
 - `data/maps/the-heart.json` contains the experimental map, spawn point, roads, obstacles and vehicle tuning.
 - `data/traffic/the-heart.json` contains civilian definitions, driver behaviour, intersections, signal timings, emergency reaction tuning and route corners.
 - `engine/vehicle.js` preserves the fixed-step driving model and implements condition, impact response and damage.
-- `engine/pedestrian.js` implements swept walking.
+- `engine/pedestrian.js` implements swept walking and running.
 - `engine/vehicle-interaction.js` plans and samples timed cab-door interactions.
-- `engine/game-state.js` shares session location and inspection progress between scenes.
+- `engine/game-state.js` shares session location, health, inventory and inspection progress between scenes.
 - `data/maps/station-01.json` contains the editable station layout, walls and fixtures; `data/education/station-vocab.json` contains independent draft vocabulary.
 - `scenes/interior.js` is the closer overhead fire station scene.
 - `engine/damage.js` tracks approximate impact regions and selects artwork.
@@ -51,8 +51,16 @@ From the fire station, drive east along Station Road to Central Roundabout. Fact
 
 Run `npm test` (Node.js 18+; no npm dependencies) to verify driving, animated boarding, walking, interior geometry, damage artwork and traffic. For local browser play, run `python3 -m http.server 8000` from the repository root and visit `http://localhost:8000`. Do not open index.html directly as a file, because it loads map data using HTTP. Phaser 3.90.0 is loaded from a pinned CDN, so internet access is required.
 
-Accepted builds are preserved on `archive/build-001`, `archive/build-002`, `archive/build-003`, `archive/build-003-1`, `archive/build-004` and `archive/build-005`. Build 006 uses `experiment/build-006` for development. Experimental Graphics Studio assets are in `assets/vehicles`, `assets/environment` and `assets/characters`; source attribution and technical preparation are recorded in `assets/vehicles/README.md`, `assets/BUILD-005-ARTWORK.md` and `assets/BUILD-006-ARTWORK.md`. No final artwork, map layout, asset dimensions, educational content or real-world emergency procedures have been approved.
+Accepted builds are preserved on `archive/build-001`, `archive/build-002`, `archive/build-003`, `archive/build-003-1`, `archive/build-004` , `archive/build-005` and `archive/build-006`. Build 007 uses `experiment/build-007` for development. Experimental Graphics Studio assets are in `assets/vehicles`, `assets/environment` and `assets/characters`; source attribution and technical preparation are recorded in `assets/vehicles/README.md`, `assets/BUILD-005-ARTWORK.md` and `assets/BUILD-006-ARTWORK.md`. No final artwork, map layout, asset dimensions, educational content or real-world emergency procedures have been approved.
 
 The city scene sleeps while inside the station, preserving vehicle condition, precise parked pose and traffic state. Returning wakes the city. Inspection progress persists across scene visits during the session, not across page reloads. No real operational procedure or training assessment is included.
 
 Vehicle size is configurable without retuning driving physics: `vehicle.scale` in `data/maps/the-heart.json` (fire engine), `vehicleScales` in `data/traffic/the-heart.json` (civilian types), optional `scale` on individual traffic and parked cars. Defaults are 1.0. Collision footprints and cab interaction positions follow the scaled dimensions; larger vehicles need route-clearance testing before changing defaults.
+
+## BUILD 007 — LOADOUT
+
+Hold Shift (keyboard) or RUN (touch) while moving to run. Walking and running use distinct speeds and cadence on the same six existing Graphics Studio frames; dedicated run poses are pending. The health bar is separate from vehicle condition. Sudden pedestrian contact with a moving civilian can reduce health, with traffic trying to brake. At zero health restart the test.
+
+On foot, use I / INVENTORY to open a contextual inventory. At a station fixture, inspect with E and select TAKE / RETURN EQUIPMENT or open inventory directly. Carry at most two items, DROP onto the ground and PICK UP from nearby, or RETURN to the original fixture. At the side/rear of the stopped fire engine, the inventory becomes COMPARTMENT; STORE or TAKE items. Load the four listed items into Unit 01 to reach READY. This is a fictional inventory exercise, not an operational equipment checklist. Session state survives scene transitions but resets on R or reload.
+
+Editable equipment: `data/equipment/loadout-01.json`. See `docs/BUILD-007.md`.

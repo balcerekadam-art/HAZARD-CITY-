@@ -28,17 +28,17 @@ test('walking normalises diagonals and has no inertial drift',()=>{
   stepPedestrian(a,{right:true},1,foot,world,[]);
   stepPedestrian(b,{right:true,reverse:true},1,foot,world,[]);
   assert.ok(Math.abs(a.distance-b.distance)<1e-8);
-  assert.equal(a.distance,44);assert.ok(Math.abs(b.x-b.y)<1e-8);
-  stepPedestrian(a,{},1,foot,world,[]);assert.equal(a.x,644);assert.equal(a.moving,false);
+  assert.equal(a.distance,foot.speed);assert.ok(Math.abs(b.x-b.y)<1e-8);
+  stepPedestrian(a,{},1,foot,world,[]);assert.equal(a.x,600+foot.speed);assert.equal(a.moving,false);
 });
 test('pedestrian swept motion slides along walls, never crosses truck or map edge',()=>{
   const p={x:400,y:400,angle:0,distance:0};
   const wall={x:420,y:0,w:4,h:1000};
-  stepPedestrian(p,{right:true,reverse:true},1,foot,world,[wall]);
+  stepPedestrian(p,{right:true,reverse:true},1,{...foot,speed:44},world,[wall]);
   assert.ok(p.x<=414.001&&p.y>420);
   const truck={x:500,y:500,angle:0};
   const q={x:440,y:500,angle:0,distance:0};
-  stepPedestrian(q,{right:true},3,foot,world,[truckBody(truck,cfg)]);
+  stepPedestrian(q,{right:true},3,{...foot,speed:44},world,[truckBody(truck,cfg)]);
   assert.ok(q.x<=465.001);
   const r={x:10,y:30,angle:0,distance:0};
   stepPedestrian(r,{left:true},1,foot,world,[]);assert.ok(r.x>=6);

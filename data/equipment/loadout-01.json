@@ -1,0 +1,10 @@
+{
+  "id":"loadout-01","carryCapacity":2,"truckCapacity":8,
+  "items":[
+    {"id":"hose-1","word":"hose","fixture":"hose-rack-01"},
+    {"id":"scba-1","word":"scba","fixture":"scba-rack-01"},
+    {"id":"extinguisher-1","word":"extinguisher","fixture":"extinguisher-01"},
+    {"id":"radio-1","word":"radio","fixture":"dispatch-desk-01"}
+  ],
+  "required":["hose","scba","extinguisher","radio"]
+}

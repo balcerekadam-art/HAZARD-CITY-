@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#191d20">
-  <title>HAZARD CITY — Fire Station</title>
+  <title>HAZARD CITY — Loadout</title>
   <link rel="stylesheet" href="./style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
   <script type="module" src="./engine/main.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 006 · FIRE STATION</small></div>
+    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 007 · LOADOUT</small></div>
     <div class="location"><span class="live-dot"></span> <span id="location-name">THE HEART</span> <small id="location-detail">Hazardovice · Field test</small></div>
     <button id="reset" type="button" class="reset">↺ <span>Reset</span><kbd>R</kbd></button>
   </header>
@@ -29,6 +29,11 @@
             <div id="condition-fill"></div>
           </div>
         </div>
+        <div class="condition-panel person-panel">
+          <div class="condition-label"><span>FIREFIGHTER HEALTH</span><strong id="person-value">100%</strong></div>
+          <div id="person-meter" class="condition-meter" role="meter" aria-label="Firefighter health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="person-fill"></div></div>
+        </div>
+        <div id="loadout-progress" class="loadout-progress">LOADOUT 0/4</div>
       </div>
       <aside class="minimap-panel" aria-label="Minimap of The Heart">
         <canvas id="minimap" width="220" height="160" aria-label="Map showing your fire engine, fire station, traffic and camera view"></canvas>
@@ -37,6 +42,7 @@
         <button id="beacons" type="button" aria-pressed="false" title="Toggle blue lights (B)"><span class="beacon-lamp"></span> BLUE LIGHTS <kbd>B</kbd></button>
         <button id="siren" type="button" aria-pressed="false" title="Toggle siren (H)"><span class="siren-lamp">♪</span> SIREN <kbd>H</kbd></button>
         <button id="interact" type="button"><span id="interact-label">EXIT VEHICLE</span> <kbd>E</kbd></button>
+        <button id="inventory" type="button" hidden>INVENTORY <kbd>I</kbd></button>
       </div>
       <div id="station-progress" class="station-progress"><small>Equipment inspected</small><strong id="station-count">0/5</strong></div>
       <div id="equipment-card" class="equipment-overlay" hidden>
@@ -46,9 +52,21 @@
           <p id="equipment-definition"></p>
           <p class="translation" id="equipment-polish"></p>
           <small>Draft terminology · not operational instruction</small>
+          <button type="button" id="fixture-loadout" hidden>TAKE / RETURN EQUIPMENT</button>
           <button type="button" id="close-equipment">CLOSE (E)</button>
         </section>
       </div>
+      <div id="loadout-card" class="equipment-overlay" hidden>
+        <section class="equipment-card loadout-card" role="dialog" aria-labelledby="loadout-title">
+          <h1 id="loadout-title">INVENTORY</h1><p id="loadout-summary"></p>
+          <div id="loadout-items"></div><p id="loadout-requirements"></p>
+          <button id="close-loadout" type="button">CLOSE (I / E)</button>
+        </section>
+      </div>
+      <div id="injury-flash" hidden></div>
+      <div id="person-down" class="wreck-overlay" hidden><div class="wreck-card">
+        <h1>FIREFIGHTER DOWN</h1><p>Health depleted. Restart the field test.</p><button id="restart-person" type="button">RESTART (R)</button>
+      </div></div>
       <div id="wreck" class="wreck-overlay" hidden>
         <div class="wreck-card" role="status">
           <span class="wreck-symbol" aria-hidden="true">!</span>
@@ -67,6 +85,7 @@
       </div>
       <div class="control-guide"><strong id="control-mode">DRIVING RANGE</strong><small id="control-help">WASD / arrows · Space: handbrake · B: lights · H: siren · E: exit</small><small>Experimental vehicle artwork · not a training simulator</small></div>
       <div class="control-group pedals">
+        <button data-control="run" aria-label="Hold to run" hidden><span>»</span><small>RUN</small></button>
         <button data-control="handbrake" aria-label="Handbrake"><span>■</span><small>HAND</small></button>
         <button data-control="reverse" aria-label="Brake or reverse"><span>↓</span><small>BRAKE / R</small></button>
         <button data-control="forward" aria-label="Accelerate"><span>↑</span><small>ACCEL.</small></button>

@@ -553,7 +553,8 @@
   "pedestrian": {
     "length": 12,
     "width": 12,
-    "speed": 44,
+    "speed": 28,
+    "runSpeed": 64,
     "enterRange": 20,
     "visualSize": 22,
     "idleSprite": "assets/characters/firefighter-idle.png",

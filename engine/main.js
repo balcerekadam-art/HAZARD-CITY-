@@ -1,3 +1,4 @@
+import {createLoadoutUI} from './loadout-ui.js';
 import {createInput} from './input.js';
 import {scaleMapVehicles} from './vehicle-scale.js';
 import {createGameState} from './game-state.js';
@@ -15,12 +16,14 @@ try {
   if(traffic.map!==map.id)throw new Error('Traffic configuration does not match the map.');
   const {InteriorScene}=await import('../scenes/interior.js');
   const loadJSON=async path=>{const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw new Error('Missing game data: '+path);return r.json();};
-  const [station,vocabulary]=await Promise.all([loadJSON('../data/maps/station-01.json'),loadJSON('../data/education/station-vocab.json')]);
-  const shared=createGameState();let scene,interior;
-  const input = createInput(()=>interior?.active?interior.resetTest():scene?.resetVehicle(),()=>interior?.active?interior.toggleInteraction():scene?.toggleInteraction());
+  const [station,vocabulary,loadoutConfig]=await Promise.all([loadJSON('../data/maps/station-01.json'),loadJSON('../data/education/station-vocab.json'),loadJSON('../data/equipment/loadout-01.json')]);
+  const shared=createGameState(loadoutConfig);const loadoutUI=createLoadoutUI(shared,vocabulary);let scene,interior;
+  const input = createInput(()=>interior?.active?interior.resetTest():scene?.resetVehicle(),()=>{if(loadoutUI.active)loadoutUI.close();else if(interior?.active)interior.toggleInteraction();else scene?.toggleInteraction();},()=>interior?.active?interior.toggleInventory():scene?.toggleInventory());
   const emergency=createEmergencyControls();
+  document.getElementById("restart-person").addEventListener("click",()=>{input.clear();interior?.active?interior.resetTest():scene?.resetVehicle();});
   scene = new CityScene(map,input,traffic,emergency,shared);
   interior=new InteriorScene(station,vocabulary,input,shared,map.pedestrian,scene);
+  scene.loadoutUI=interior.loadoutUI=loadoutUI;
   const game = new Phaser.Game({
     type:Phaser.CANVAS, parent:'game', backgroundColor:'#414d3e',
     width:960,height:540,
@@ -29,7 +32,7 @@ try {
     scene:[scene,interior],audio:{noAudio:true}
   });
   // Read-only snapshot for automated engine diagnostics.
-  window.hazardCity = Object.freeze({snapshot:()=>({...scene.snapshot(),interior:interior.snapshot(),progress:shared.snapshot()})});
+  window.hazardCity = Object.freeze({snapshot:()=>({...scene.snapshot(),interior:interior.snapshot(),progress:shared.snapshot(),health:shared.health.value,loadout:shared.loadout.snapshot()})});
   new ResizeObserver(()=>game.scale.refresh()).observe(document.getElementById('game'));
 } catch (error) {
   console.error(error);
