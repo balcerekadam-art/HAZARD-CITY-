@@ -1,5 +1,5 @@
 // The pedestrian uses the same swept geometry as vehicles, but walks in world directions.
-import {collides,sweepMove} from './collision.js?v=007';
+import {collides,sweepMove} from './collision.js?v=008';
 export const footConfig={length:12,width:12,speed:44,enterRange:20};
 export const truckBody=(truck,c)=>({pose:truck,length:c.length,width:c.width});
 export const pedestrianBody=(p,c)=>({pose:{x:p.x,y:p.y,angle:0},length:c.length,width:c.width});

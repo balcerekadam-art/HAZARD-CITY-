@@ -1,0 +1,11 @@
+{
+  "id": "dispatch-01",
+  "map": "the-heart-test-02",
+  "title": "Reported smoke",
+  "address": "Residential block, The Heart",
+  "briefing": "A caller reports smoke near a residential block. Prepare Unit 01, respond to the marked location and report your arrival.",
+  "required": ["hose", "scba", "extinguisher", "radio"],
+  "target": {"x":1540,"y":823,"radius":60},
+  "stopSpeed": 8,
+  "report": "Unit 01 on scene. Arrival confirmed. Awaiting further instructions."
+}

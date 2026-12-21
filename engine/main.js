@@ -1,29 +1,35 @@
-import {createLoadoutUI} from './loadout-ui.js?v=007';
-import {createInput} from './input.js?v=007';
-import {scaleMapVehicles} from './vehicle-scale.js?v=007';
-import {createGameState} from './game-state.js?v=007';
-import {createEmergencyControls} from './emergency.js?v=007';
+import {createDispatchUI} from './dispatch-ui.js?v=008';
+import {createLoadoutUI} from './loadout-ui.js?v=008';
+import {createInput} from './input.js?v=008';
+import {scaleMapVehicles} from './vehicle-scale.js?v=008';
+import {createGameState} from './game-state.js?v=008';
+import {createEmergencyControls} from './emergency.js?v=008';
 const loading = document.getElementById('loading');
 try {
   if (!window.Phaser) throw new Error('Phaser could not be loaded. Check your connection and reload.');
-  const {CityScene} = await import('../scenes/city.js?v=007');
-  const response = await fetch(new URL('../data/maps/the-heart.json?v=007',import.meta.url));
+  const {CityScene} = await import('../scenes/city.js?v=008');
+  const response = await fetch(new URL('../data/maps/the-heart.json?v=008',import.meta.url));
   if (!response.ok) throw new Error('The neighbourhood map could not be loaded.');
   const map = scaleMapVehicles(await response.json());
-  const trafficResponse=await fetch(new URL('../data/traffic/the-heart.json?v=007',import.meta.url));
+  const trafficResponse=await fetch(new URL('../data/traffic/the-heart.json?v=008',import.meta.url));
   if(!trafficResponse.ok)throw new Error('Traffic data could not be loaded.');
   const traffic=await trafficResponse.json();
   if(traffic.map!==map.id)throw new Error('Traffic configuration does not match the map.');
-  const {InteriorScene}=await import('../scenes/interior.js?v=007');
+  const {InteriorScene}=await import('../scenes/interior.js?v=008');
   const loadJSON=async path=>{const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw new Error('Missing game data: '+path);return r.json();};
-  const [station,vocabulary,loadoutConfig]=await Promise.all([loadJSON('../data/maps/station-01.json?v=007'),loadJSON('../data/education/station-vocab.json?v=007'),loadJSON('../data/equipment/loadout-01.json?v=007')]);
-  const shared=createGameState(loadoutConfig);const loadoutUI=createLoadoutUI(shared,vocabulary);let scene,interior;
-  const input = createInput(()=>interior?.active?interior.resetTest():scene?.resetVehicle(),()=>{if(loadoutUI.active)loadoutUI.close();else if(interior?.active)interior.toggleInteraction();else scene?.toggleInteraction();},()=>interior?.active?interior.toggleInventory():scene?.toggleInventory());
+  const [station,vocabulary,loadoutConfig,missionConfig]=await Promise.all([loadJSON('../data/maps/station-01.json?v=008'),loadJSON('../data/education/station-vocab.json?v=008'),loadJSON('../data/equipment/loadout-01.json?v=008'),loadJSON('../data/missions/dispatch-01.json?v=008')]);
+  if(missionConfig.map!==map.id)throw new Error("Dispatch map mismatch.");
+  const shared=createGameState(loadoutConfig,missionConfig);const loadoutUI=createLoadoutUI(shared,vocabulary);let scene,interior;
+  const input = createInput(()=>interior?.active?interior.resetTest():scene?.resetVehicle(),()=>{if(dispatchUI.active)dispatchUI.close();else if(loadoutUI.active)loadoutUI.close();else if(interior?.active)interior.toggleInteraction();else scene?.toggleInteraction();},()=>{if(dispatchUI.active)dispatchUI.close();else if(interior?.active)interior.toggleInventory();else scene?.toggleInventory();});
   const emergency=createEmergencyControls();
   document.getElementById("restart-person").addEventListener("click",()=>{input.clear();interior?.active?interior.resetTest():scene?.resetVehicle();});
   scene = new CityScene(map,input,traffic,emergency,shared);
   interior=new InteriorScene(station,vocabulary,input,shared,map.pedestrian,scene);
   scene.loadoutUI=interior.loadoutUI=loadoutUI;
+  const context=()=>({ready:!!scene.ready,driving:!interior.active&&scene.mode==='driving',busy:!!(scene.transition||scene.enteringInterior&&!interior.active||interior.active&&interior.exiting||loadoutUI.active||interior.active&&interior.openItem),vehicle:scene.v,health:shared.health.value,loadout:shared.loadout});
+  const dispatchUI=createDispatchUI(shared,context,input.clear);
+  scene.dispatchUI=interior.dispatchUI=dispatchUI;
+  scene.dispatchContext=interior.dispatchContext=context;
   const game = new Phaser.Game({
     type:Phaser.CANVAS, parent:'game', backgroundColor:'#414d3e',
     width:960,height:540,
@@ -32,7 +38,7 @@ try {
     scene:[scene,interior],audio:{noAudio:true}
   });
   // Read-only snapshot for automated engine diagnostics.
-  window.hazardCity = Object.freeze({snapshot:()=>({...scene.snapshot(),interior:interior.snapshot(),progress:shared.snapshot(),health:shared.health.value,loadout:shared.loadout.snapshot()})});
+  window.hazardCity = Object.freeze({snapshot:()=>({...scene.snapshot(),interior:interior.snapshot(),progress:shared.snapshot(),health:shared.health.value,loadout:shared.loadout.snapshot(),dispatch:shared.dispatch.snapshot()})});
   new ResizeObserver(()=>game.scale.refresh()).observe(document.getElementById('game'));
 } catch (error) {
   console.error(error);

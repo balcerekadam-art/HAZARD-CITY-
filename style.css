@@ -97,3 +97,13 @@ body[data-location="interior"] .person-panel{display:block}
 #injury-flash[hidden]{display:none}
 #person-down{z-index:6}
 @media(max-width:720px){.loadout-progress{font-size:9px}.person-panel{width:155px}.item-row{gap:4px}.item-actions button{padding:7px}.emergency-panel button{white-space:normal}}
+
+#dispatch-open{pointer-events:auto;background:#52432e;border:1px solid #dcb875;min-height:44px;padding:5px 10px;text-align:left;color:#ffe4ad;border-radius:5px}
+#dispatch-open strong,#dispatch-open small{display:block;font-size:10px;letter-spacing:.4px}
+#dispatch-open:disabled{opacity:.55}
+.dispatch-card{max-height:100%;overflow:auto}
+.dispatch-card #dispatch-address{font-size:13px;color:#edce8f}
+.dispatch-card button{display:block;width:100%;min-height:44px;margin-top:8px;padding:10px;font-weight:700}
+#dispatch-action{background:#615139;border-color:#b59b6e}
+#dispatch-action:disabled{opacity:.45}
+#dispatch-action[hidden]{display:none}

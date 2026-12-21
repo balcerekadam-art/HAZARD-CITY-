@@ -1,7 +1,7 @@
-import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=007';
-import {stepPedestrian,footConfig} from '../engine/pedestrian.js?v=007';
-import {nearbyFixture} from '../engine/game-state.js?v=007';
-import {createPedestrianVisual} from './pedestrian-visuals.js?v=007';
+import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=008';
+import {stepPedestrian,footConfig} from '../engine/pedestrian.js?v=008';
+import {nearbyFixture} from '../engine/game-state.js?v=008';
+import {createPedestrianVisual} from './pedestrian-visuals.js?v=008';
 const set=(id,value)=>{const e=document.getElementById(id);if(e.textContent!==String(value))e.textContent=String(value);};
 function drawInterior(scene,map){
   const g=scene.add.graphics().setDepth(-1);
@@ -96,7 +96,7 @@ export class InteriorScene extends Phaser.Scene{
   resetTest(){if(!this.active)return;this.closeItem();this.loadoutUI.close();this.scene.stop();this.city.returnFromInterior(true);}
   renderHud(){
     const t=this.target();
-    set('speed',Math.round((this.p.moveSpeed??0)*.36));set('gear',this.p.running?'RUN':'FOOT');renderLoadoutHUD(this.shared);
+    set('speed',Math.round((this.p.moveSpeed??0)*.36));set('gear',this.p.running?'RUN':'FOOT');renderLoadoutHUD(this.shared);this.dispatchUI.render();
     document.getElementById('inventory').firstChild.textContent='INVENTORY ';
     set('status',this.exiting?'Leaving the station…':t?.kind==='exit'?'Fire station · Exit':t?.entry?'Inspect · '+t.entry.term:'Firefighter · Explore the station');
     set('interact-label',this.openItem?'CLOSE':this.exiting?'LEAVING…':t?.kind==='exit'?'EXIT STATION':t?.entry?'INSPECT':'INTERACT');
@@ -110,7 +110,8 @@ export class InteriorScene extends Phaser.Scene{
     this.accumulator+=Math.min(delta/1000,.1);
     while(this.accumulator>=1/120){
       this.shared.health.tick(1/120);
-      stepPedestrian(this.p,this.openItem||this.loadoutUI.active?{}:this.controls.read(),1/120,this.foot,this.map.world,this.obstacles);
+      stepPedestrian(this.p,this.openItem||this.loadoutUI.active||this.dispatchUI.active?{}:this.controls.read(),1/120,this.foot,this.map.world,this.obstacles);
+      this.shared.dispatch.step(1/120,this.dispatchContext());
       this.accumulator-=1/120;
     }
     drawDroppedItems(this.dropVisual,this.shared.loadout,"INTERIOR");this.visual.render(this.p);this.renderHud();

@@ -3,7 +3,7 @@ Emergency in Hazardovice!
 
 **RESPOND. RESCUE. REBUILD.**
 
-Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 007 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
+Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 008 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
 
 ## Play
 
@@ -51,7 +51,7 @@ From the fire station, drive east along Station Road to Central Roundabout. Fact
 
 Run `npm test` (Node.js 18+; no npm dependencies) to verify driving, animated boarding, walking, interior geometry, damage artwork and traffic. For local browser play, run `python3 -m http.server 8000` from the repository root and visit `http://localhost:8000`. Do not open index.html directly as a file, because it loads map data using HTTP. Phaser 3.90.0 is loaded from a pinned CDN, so internet access is required.
 
-Accepted builds are preserved on `archive/build-001`, `archive/build-002`, `archive/build-003`, `archive/build-003-1`, `archive/build-004` , `archive/build-005` and `archive/build-006`. Build 007 uses `experiment/build-007` for development. Experimental Graphics Studio assets are in `assets/vehicles`, `assets/environment` and `assets/characters`; source attribution and technical preparation are recorded in `assets/vehicles/README.md`, `assets/BUILD-005-ARTWORK.md` and `assets/BUILD-006-ARTWORK.md`. No final artwork, map layout, asset dimensions, educational content or real-world emergency procedures have been approved.
+Accepted builds are preserved on `archive/build-001`, `archive/build-002`, `archive/build-003`, `archive/build-003-1`, `archive/build-004` , `archive/build-005` and `archive/build-006`. Build 007 is accepted on `archive/build-007`; Build 008 uses `experiment/build-008` for development. Experimental Graphics Studio assets are in `assets/vehicles`, `assets/environment` and `assets/characters`; source attribution and technical preparation are recorded in `assets/vehicles/README.md`, `assets/BUILD-005-ARTWORK.md` and `assets/BUILD-006-ARTWORK.md`. No final artwork, map layout, asset dimensions, educational content or real-world emergency procedures have been approved.
 
 The city scene sleeps while inside the station, preserving vehicle condition, precise parked pose and traffic state. Returning wakes the city. Inspection progress persists across scene visits during the session, not across page reloads. No real operational procedure or training assessment is included.
 
@@ -64,3 +64,7 @@ Hold Shift (keyboard) or RUN (touch) while moving to run. Walking and running us
 On foot, use I / INVENTORY to open a contextual inventory. At a station fixture, inspect with E and select TAKE / RETURN EQUIPMENT or open inventory directly. Carry at most two items, DROP onto the ground and PICK UP from nearby, or RETURN to the original fixture. At the side/rear of the stopped fire engine, the inventory becomes COMPARTMENT; STORE or TAKE items. Load the four listed items into Unit 01 to reach READY. This is a fictional inventory exercise, not an operational equipment checklist. Session state survives scene transitions but resets on R or reload.
 
 Editable equipment: `data/equipment/loadout-01.json`. See `docs/BUILD-007.md`.
+
+## BUILD 008 — DISPATCH
+
+While stopped, tap DISPATCH and ACCEPT CALL. Load the four existing items into Unit 01; board, stop and tap DISPATCH / RESPOND. Follow the amber world and minimap marker to the residential block, stop within the marked area and open DISPATCH for your arrival report. The response timer starts at RESPOND. Replay with NEW CALL or reset the field test. The incident and required equipment are editable in `data/missions/dispatch-01.json`. This is a fictional game mechanic, not an operational procedure. See `docs/BUILD-008.md`.

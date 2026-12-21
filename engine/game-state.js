@@ -1,10 +1,12 @@
 // One session shared across scenes; no persistence across reloads is promised yet.
-import {createPersonHealth} from './person-health.js?v=007';
-import {createLoadout} from './loadout.js?v=007';
-export function createGameState(config){
+import {createPersonHealth} from './person-health.js?v=008';
+import {createLoadout} from './loadout.js?v=008';
+import {createDispatch} from './dispatch.js?v=008';
+export function createGameState(config,missionConfig){
   const inspected=new Set();
   const health=createPersonHealth(),loadout=createLoadout(config);
-  return {inspected,health,loadout,visits:0,location:'CITY',reset(){inspected.clear();health.reset();loadout.reset();this.visits=0;this.location='CITY';},
+  const dispatch=createDispatch(missionConfig);
+  return {inspected,health,loadout,dispatch,visits:0,location:'CITY',reset(){inspected.clear();health.reset();loadout.reset();dispatch.reset();this.visits=0;this.location='CITY';},
     snapshot(){return {location:this.location,visits:this.visits,inspected:[...inspected]};}};
 }
 export function nearestEntrance(p,entrances=[]){
