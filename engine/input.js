@@ -27,6 +27,6 @@ export function createInput(reset,interact) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
   document.getElementById('reset').addEventListener('click',()=>{clear();reset();});
   document.getElementById('restart-test')?.addEventListener('click',()=>{clear();reset();});
-  for(const id of ['interact','exit-wreck'])document.getElementById(id)?.addEventListener('click',()=>{clear();interact();});
+  for(const id of ['interact','exit-wreck','close-equipment'])document.getElementById(id)?.addEventListener('click',()=>{clear();interact();});
   return {read,clear};
 }

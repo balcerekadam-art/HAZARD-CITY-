@@ -1,0 +1,12 @@
+{
+  "id":"station-vocab-01",
+  "language":"en-GB",
+  "status":"draft — terminology only; not curriculum reviewed or operational instruction",
+  "entries":[
+    {"id":"locker","term":"Locker","definition":"A compartment where a firefighter can store clothing and personal equipment.","polish":"szafka"},
+    {"id":"hose","term":"Fire hose","definition":"A flexible tube used to carry water or other suitable extinguishing agents.","polish":"wąż pożarniczy"},
+    {"id":"scba","term":"Self-contained breathing apparatus (SCBA)","definition":"Equipment that supplies breathing air from a self-contained source.","polish":"aparat ochrony dróg oddechowych"},
+    {"id":"extinguisher","term":"Fire extinguisher","definition":"A portable device containing an extinguishing agent.","polish":"gaśnica"},
+    {"id":"radio","term":"Radio","definition":"A device used to transmit and receive voice communications.","polish":"radiotelefon"}
+  ]
+}

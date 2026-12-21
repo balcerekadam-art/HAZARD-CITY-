@@ -299,5 +299,10 @@
       "laneOffset": 0,
       "mergeAtEnd": true
     }
-  ]
+  ],
+  "vehicleScales": {
+    "compact": 1,
+    "estate": 1,
+    "van": 1
+  }
 }

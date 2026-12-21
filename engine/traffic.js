@@ -1,5 +1,6 @@
 // Original, deterministic arcade traffic. Route geometry and timings are editable JSON.
 import {collides} from './collision.js';
+import {vehicleDimensions} from './vehicle-scale.js';
 import {buildRoutePoints,zoneContains} from './road-network.js';
 const mod = (x,n) => ((x%n)+n)%n;
 const approach = (v,target,d) => v<target?Math.min(v+d,target):Math.max(v-d,target);
@@ -95,7 +96,7 @@ export class TrafficSimulation{
     this.config=config;this.map=map;this.staticObstacles=staticObstacles;this.time=0;this.routes=new Map(config.routes.map(def=>[def.id,compileRoute(def,config)]));
     this.cars=config.civilianVehicles.map(def=>{
       const route=this.routes.get(def.route);if(!route)throw new Error('Unknown civilian route '+def.route);
-      const s=def.offset*route.length,dim=DIMENSIONS[def.kind]||DIMENSIONS.compact;
+      const s=def.offset*route.length,dim=vehicleDimensions(DIMENSIONS[def.kind]||DIMENSIONS.compact,def.scale??config.vehicleScales?.[def.kind]??1);
       return {...def,...dim,maxSpeed:def.speed,route,s,speed:0,waiting:'clear',lateral:0,manoeuvre:null,vx:0,vy:0,awareness:0,yieldHold:0,yielding:false,
         behaviour:def.behaviour||'average',...sampleRoute(route,s)};
     });

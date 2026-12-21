@@ -65,3 +65,16 @@ body[data-mode="on-foot"] #beacons,body[data-mode="on-foot"] #siren,.control-gro
 body[data-mode="on-foot"] .control-group button[data-control]{background:#364d48;border-color:#789682}
 body[data-mode="on-foot"] .control-group button.active{background:#a74834;border-color:#fa987c}
 @media(max-width:720px){.emergency-panel button{font-size:9px;letter-spacing:0;padding:8px 7px}}
+.station-progress{display:none;position:absolute;top:14px;right:14px;background:#161b1de8;border:1px solid #6b747078;border-radius:6px;padding:8px 11px;text-align:right;pointer-events:none}
+.station-progress strong{display:block;color:#ffdd91;font-size:20px;line-height:1.2}
+body[data-location="interior"] .station-progress{display:block}
+body[data-location="interior"] .minimap-panel,body[data-location="interior"] .condition-panel{display:none}
+.equipment-overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:4;background:#12171999;padding:16px}
+.equipment-overlay[hidden]{display:none}
+.equipment-card{width:min(390px,100%);background:#22282c;border:1px solid #bba06d;border-radius:9px;box-shadow:0 6px 25px #0008;padding:22px}
+.equipment-card h1{font-size:21px;color:#f5e4bd;margin:8px 0 12px;line-height:1.2}
+.equipment-card p{color:#e5e3d8;line-height:1.45;font-size:14px;margin:6px 0 12px}
+.equipment-card .translation{color:#c6bb98;font-style:italic}
+#close-equipment{display:block;width:100%;margin-top:14px;padding:12px;background:#615139;border-color:#b59b6e;font-size:12px;font-weight:700}
+@media(max-width:720px){.station-progress{top:60px;right:8px}.station-progress strong{font-size:16px}}
+@media(max-height:500px) and (orientation:landscape){.equipment-card{padding:10px}.equipment-card h1{font-size:16px;margin:4px 0}.equipment-card p{margin:4px 0}.station-progress{top:5px}}

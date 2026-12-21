@@ -3,7 +3,7 @@ Emergency in Hazardovice!
 
 **RESPOND. RESCUE. REBUILD.**
 
-Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 005 is an experimental living-city driving and pedestrian sandbox in THE HEART, not a finished game or real operational training simulator.
+Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 006 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
 
 ## Play
 
@@ -15,9 +15,10 @@ Original browser-based emergency response adventure and English-language educati
 - Space: handbrake
 - B: toggle blue lights
 - H: toggle the synthesised siren
-- E / EXIT VEHICLE: exit a stopped fire engine; E / ENTER VEHICLE: board again from nearby. A disabled unit can be abandoned but cannot be driven.
+- E / EXIT VEHICLE: exit a stopped fire engine through an available cab door; E / ENTER VEHICLE: board again from nearby a cab door. Door opening, walking and closing are animated. A disabled unit can be abandoned but cannot be driven.
+- Walk to the marked ENTRANCE by the fire station and press E / ENTER STATION. Inside, E inspects highlighted fixtures or exits through the marked EXIT. Five draft British English vocabulary terms, with Polish hints, are stored in editable education data.
 - On foot, WASD / arrows move in world directions; the same directional touch buttons work.
-- R / Reset: restart the field test (repair vehicle, reset traffic, lights, siren and player position)
+- R / Reset: restart the field test (repair vehicle, reset traffic, lights, siren, player position and inspected-equipment progress)
 - On tablets/phones, hold the on-screen steering and pedal buttons together; landscape is recommended. Tap BLUE LIGHTS or SIREN to toggle them.
 
 Vehicle condition starts at 100%. Impacts cause damage according to relative normal impact speed; glancing contacts preserve some momentum. Serious damage reduces performance. Visible damage art selects the most damaged corner, or the heavily damaged sprite at 30% or below. At 0% the unit is immobilised; exit and continue on foot or reset to repair it. Exiting switches off both emergency signals for this prototype. Some civilian drivers steer along a smooth forward-moving curve towards the roadside when both emergency signals are active and an approaching vehicle is detected. Others slow or stop. Cars cannot drift sideways while stationary; they rejoin their lane using a forward-driving manoeuvre. These are simplified fictional gameplay behaviours, not real traffic or emergency-response instructions.
@@ -29,10 +30,14 @@ From the fire station, drive east along Station Road to Central Roundabout. Fact
 - `data/maps/the-heart.json` contains the experimental map, spawn point, roads, obstacles and vehicle tuning.
 - `data/traffic/the-heart.json` contains civilian definitions, driver behaviour, intersections, signal timings, emergency reaction tuning and route corners.
 - `engine/vehicle.js` preserves the fixed-step driving model and implements condition, impact response and damage.
-- `engine/pedestrian.js` implements walking, safe exit and proximity boarding.
+- `engine/pedestrian.js` implements swept walking.
+- `engine/vehicle-interaction.js` plans and samples timed cab-door interactions.
+- `engine/game-state.js` shares session location and inspection progress between scenes.
+- `data/maps/station-01.json` contains the editable station layout, walls and fixtures; `data/education/station-vocab.json` contains independent draft vocabulary.
+- `scenes/interior.js` is the closer overhead fire station scene.
 - `engine/damage.js` tracks approximate impact regions and selects artwork.
 - `scenes/environment.js` draws replaceable ground and building artwork.
-- `scenes/pedestrian-visuals.js` draws the temporary animated firefighter.
+- `scenes/pedestrian-visuals.js` renders the original Graphics Studio firefighter or a temporary fallback.
 - `engine/collision.js` contains swept movement, oriented collision contacts and normals.
 - `engine/traffic.js` simulates traffic, car following, signal phases, roundabout reservations, merges and simplified emergency yielding independently from rendering.
 - `engine/road-network.js` compiles editable direction-aware lanes, smooth turns, diagonal roads and roundabout routes.
@@ -42,8 +47,12 @@ From the fire station, drive east along Station Road to Central Roundabout. Fact
 - `engine/minimap.js` draws a compact map using game data.
 - `scenes/city.js` handles scene rendering and camera.
 - `scenes/traffic-visuals.js` contains replaceable experimental vehicle artwork, fallback sprites and signals.
-- `docs/BUILD-001.md`, `docs/BUILD-002.md`, `docs/BUILD-003.md`, `docs/BUILD-003.1.md`, `docs/BUILD-004.md` and `docs/BUILD-005.md` record technical decisions, test results and limitations.
+- `docs/BUILD-001.md`, `docs/BUILD-002.md`, `docs/BUILD-003.md`, `docs/BUILD-003.1.md`, `docs/BUILD-004.md`, `docs/BUILD-005.md` and `docs/BUILD-006.md` record technical decisions, test results and limitations.
 
-Run `npm test` (Node.js 18+; no npm dependencies) to verify driving, walking, damage artwork and traffic. For local browser play, run `python3 -m http.server 8000` from the repository root and visit `http://localhost:8000`. Do not open index.html directly as a file, because it loads map data using HTTP. Phaser 3.90.0 is loaded from a pinned CDN, so internet access is required.
+Run `npm test` (Node.js 18+; no npm dependencies) to verify driving, animated boarding, walking, interior geometry, damage artwork and traffic. For local browser play, run `python3 -m http.server 8000` from the repository root and visit `http://localhost:8000`. Do not open index.html directly as a file, because it loads map data using HTTP. Phaser 3.90.0 is loaded from a pinned CDN, so internet access is required.
 
-Accepted builds are preserved on `archive/build-001`, `archive/build-002`, `archive/build-003`, `archive/build-003-1` and `archive/build-004`. Build 005 uses `experiment/build-005` for development. Experimental Graphics Studio assets are in `assets/vehicles` and `assets/environment`; source attribution and technical preparation are recorded in `assets/vehicles/README.md` and `assets/BUILD-005-ARTWORK.md`. No final artwork, map layout, asset dimensions, educational content or real-world emergency procedures have been approved.
+Accepted builds are preserved on `archive/build-001`, `archive/build-002`, `archive/build-003`, `archive/build-003-1`, `archive/build-004` and `archive/build-005`. Build 006 uses `experiment/build-006` for development. Experimental Graphics Studio assets are in `assets/vehicles`, `assets/environment` and `assets/characters`; source attribution and technical preparation are recorded in `assets/vehicles/README.md`, `assets/BUILD-005-ARTWORK.md` and `assets/BUILD-006-ARTWORK.md`. No final artwork, map layout, asset dimensions, educational content or real-world emergency procedures have been approved.
+
+The city scene sleeps while inside the station, preserving vehicle condition, precise parked pose and traffic state. Returning wakes the city. Inspection progress persists across scene visits during the session, not across page reloads. No real operational procedure or training assessment is included.
+
+Vehicle size is configurable without retuning driving physics: `vehicle.scale` in `data/maps/the-heart.json` (fire engine), `vehicleScales` in `data/traffic/the-heart.json` (civilian types), optional `scale` on individual traffic and parked cars. Defaults are 1.0. Collision footprints and cab interaction positions follow the scaled dimensions; larger vehicles need route-clearance testing before changing defaults.

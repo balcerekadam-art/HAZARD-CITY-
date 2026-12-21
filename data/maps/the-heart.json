@@ -44,7 +44,21 @@
       "rear-left": "assets/vehicles/damage/rear-left.png",
       "rear-right": "assets/vehicles/damage/rear-right.png",
       "heavy": "assets/vehicles/damage/heavy.png"
-    }
+    },
+    "cabDoor": {
+      "along": 0.29,
+      "panelLength": 12,
+      "openSeconds": 0.22,
+      "climbSeconds": 0.5,
+      "frames": [
+        "assets/vehicles/cab/exit-01.png",
+        "assets/vehicles/cab/exit-02.png",
+        "assets/vehicles/cab/exit-03.png",
+        "assets/vehicles/cab/exit-04.png",
+        "assets/vehicles/cab/exit-05.png"
+      ]
+    },
+    "scale": 1
   },
   "roads": [
     {
@@ -540,7 +554,18 @@
     "length": 12,
     "width": 12,
     "speed": 44,
-    "enterRange": 20
+    "enterRange": 20,
+    "visualSize": 22,
+    "idleSprite": "assets/characters/firefighter-idle.png",
+    "walkSprites": [
+      "assets/characters/firefighter-walk-01.png",
+      "assets/characters/firefighter-walk-02.png",
+      "assets/characters/firefighter-walk-03.png",
+      "assets/characters/firefighter-walk-04.png",
+      "assets/characters/firefighter-walk-05.png",
+      "assets/characters/firefighter-walk-06.png"
+    ],
+    "stationIdleSprite": "assets/characters/firefighter-station-idle.png"
   },
   "artwork": {
     "surfaces": {
@@ -554,5 +579,19 @@
       "shop": "assets/environment/shop.png",
       "station": "assets/environment/station.png"
     }
-  }
+  },
+  "entrances": [
+    {
+      "id": "station-main",
+      "name": "Fire station",
+      "x": 570,
+      "y": 748,
+      "approach": {
+        "x": 570,
+        "y": 765
+      },
+      "range": 23,
+      "destination": "station-01"
+    }
+  ]
 }

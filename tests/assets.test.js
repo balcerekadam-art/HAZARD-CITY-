@@ -33,3 +33,23 @@ test('all damage variants share the original vehicle canvas; environment referen
     assert.ok(bytes.readUInt32BE(16)<=256&&bytes.readUInt32BE(20)<=256);
   }
 });
+
+test('all firefighter assets use the same transparent canvas and six walk frames',()=>{
+  assert.equal(map.pedestrian.walkSprites.length,6);
+  for(const path of [map.pedestrian.idleSprite,map.pedestrian.stationIdleSprite,...map.pedestrian.walkSprites]){
+    const bytes=readFileSync(new URL(path,root));
+    assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+    assert.equal(bytes.readUInt32BE(16),96);assert.equal(bytes.readUInt32BE(20),96);assert.equal(bytes[25],6);
+  }
+});
+
+test('five single cab frames share the same crop and station floor resolves',()=>{
+  assert.equal(map.vehicle.cabDoor.frames.length,5);
+  for(const path of map.vehicle.cabDoor.frames){
+    const b=readFileSync(new URL(path,root));
+    assert.equal(b.readUInt32BE(16),320);assert.equal(b.readUInt32BE(20),200);assert.equal(b[25],6);
+  }
+  const station=JSON.parse(readFileSync(new URL('data/maps/station-01.json',root)));
+  const b=readFileSync(new URL(station.floorSprite,root));
+  assert.equal(b.readUInt32BE(16),128);assert.equal(b.readUInt32BE(20),128);
+});

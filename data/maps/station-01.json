@@ -1,0 +1,29 @@
+{
+  "id":"station-01",
+  "name":"FIRE STATION 01",
+  "experimental":true,
+  "floorSprite":"assets/interior/concrete.png",
+  "world":{"width":520,"height":360,"pixelsPerMetre":10},
+  "spawn":{"x":130,"y":315,"angle":0,"facing":-1.57079632679,"moving":false,"distance":0},
+  "exit":{"x":130,"y":340,"range":23},
+  "areas":[
+    {"name":"APPLIANCE BAY","x":12,"y":12,"w":266,"h":336,"kind":"bay"},
+    {"name":"EQUIPMENT STORE","x":290,"y":12,"w":218,"h":174,"kind":"store"},
+    {"name":"CONTROL ROOM","x":290,"y":196,"w":218,"h":152,"kind":"office"}
+  ],
+  "walls":[
+    {"x":0,"y":0,"w":520,"h":12},{"x":0,"y":12,"w":12,"h":348},{"x":508,"y":12,"w":12,"h":348},
+    {"x":12,"y":348,"w":95,"h":12},{"x":153,"y":348,"w":355,"h":12},
+    {"x":278,"y":12,"w":12,"h":91},{"x":278,"y":151,"w":12,"h":87},{"x":278,"y":284,"w":12,"h":64},
+    {"x":290,"y":186,"w":218,"h":10}
+  ],
+  "fixtures":[
+    {"id":"locker-01","kind":"lockers","x":25,"y":27,"w":89,"h":31,"vocabulary":"locker"},
+    {"id":"workbench-01","kind":"bench","x":185,"y":27,"w":72,"h":31},
+    {"id":"hose-rack-01","kind":"hose-rack","x":309,"y":28,"w":72,"h":45,"vocabulary":"hose"},
+    {"id":"scba-rack-01","kind":"scba-rack","x":418,"y":28,"w":72,"h":45,"vocabulary":"scba"},
+    {"id":"extinguisher-01","kind":"extinguisher","x":476,"y":128,"w":22,"h":34,"vocabulary":"extinguisher"},
+    {"id":"dispatch-desk-01","kind":"desk","x":400,"y":218,"w":89,"h":44,"vocabulary":"radio"},
+    {"id":"map-01","kind":"map","x":412,"y":308,"w":78,"h":28}
+  ]
+}

@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#191d20">
-  <title>HAZARD CITY — Boots on the Ground</title>
+  <title>HAZARD CITY — Fire Station</title>
   <link rel="stylesheet" href="./style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
   <script type="module" src="./engine/main.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 005 · BOOTS ON THE GROUND</small></div>
-    <div class="location"><span class="live-dot"></span> THE HEART <small>Hazardovice · Field test</small></div>
+    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 006 · FIRE STATION</small></div>
+    <div class="location"><span class="live-dot"></span> <span id="location-name">THE HEART</span> <small id="location-detail">Hazardovice · Field test</small></div>
     <button id="reset" type="button" class="reset">↺ <span>Reset</span><kbd>R</kbd></button>
   </header>
   <main>
@@ -37,6 +37,17 @@
         <button id="beacons" type="button" aria-pressed="false" title="Toggle blue lights (B)"><span class="beacon-lamp"></span> BLUE LIGHTS <kbd>B</kbd></button>
         <button id="siren" type="button" aria-pressed="false" title="Toggle siren (H)"><span class="siren-lamp">♪</span> SIREN <kbd>H</kbd></button>
         <button id="interact" type="button"><span id="interact-label">EXIT VEHICLE</span> <kbd>E</kbd></button>
+      </div>
+      <div id="station-progress" class="station-progress"><small>Equipment inspected</small><strong id="station-count">0/5</strong></div>
+      <div id="equipment-card" class="equipment-overlay" hidden>
+        <section class="equipment-card" role="dialog" aria-labelledby="equipment-term">
+          <small>STATION VOCABULARY</small>
+          <h1 id="equipment-term"></h1>
+          <p id="equipment-definition"></p>
+          <p class="translation" id="equipment-polish"></p>
+          <small>Draft terminology · not operational instruction</small>
+          <button type="button" id="close-equipment">CLOSE (E)</button>
+        </section>
       </div>
       <div id="wreck" class="wreck-overlay" hidden>
         <div class="wreck-card" role="status">
