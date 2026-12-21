@@ -1,6 +1,6 @@
 // Accepted steering/acceleration model, with independent contact response and condition.
-import {collides,sweepMove} from './collision.js';
-import {recordDamage} from './damage.js';
+import {collides,sweepMove} from './collision.js?v=007';
+import {recordDamage} from './damage.js?v=007';
 export {collides};
 const approach = (value,target,amount)=>value<target?Math.min(value+amount,target):Math.max(value-amount,target);
 const clamp = (x,min,max)=>Math.max(min,Math.min(max,x));

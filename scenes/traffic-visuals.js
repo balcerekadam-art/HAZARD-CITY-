@@ -1,5 +1,5 @@
 // Experimental vehicle artwork and original provisional traffic lights, isolated from simulation.
-import {signalState} from '../engine/traffic.js';
+import {signalState} from '../engine/traffic.js?v=007';
 const hex=v=>Number.parseInt(v.replace('#',''),16);
 // Keep the art's proportions while bounding the displayed sprite to the existing collision body.
 export function fitVehicleSprite(sprite,length,width){

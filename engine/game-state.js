@@ -1,6 +1,6 @@
 // One session shared across scenes; no persistence across reloads is promised yet.
-import {createPersonHealth} from './person-health.js';
-import {createLoadout} from './loadout.js';
+import {createPersonHealth} from './person-health.js?v=007';
+import {createLoadout} from './loadout.js?v=007';
 export function createGameState(config){
   const inspected=new Set();
   const health=createPersonHealth(),loadout=createLoadout(config);

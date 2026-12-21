@@ -1,18 +1,18 @@
-import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js';
-import {nearCompartment} from '../engine/loadout.js';
-import {movingCarImpact} from '../engine/person-health.js';
-import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js';
-import {TrafficSimulation,signalState} from '../engine/traffic.js';
-import {footConfig,stepPedestrian,truckBody,pedestrianBody} from '../engine/pedestrian.js';
-import {beginVehicleInteraction,sampleVehicleInteraction,interactionReservation} from '../engine/vehicle-interaction.js';
-import {createCabDoorVisual} from './door-visual.js';
-import {nearestEntrance} from '../engine/game-state.js';
-import {damageSprite} from '../engine/damage.js';
-import {drawTexturedGround,drawRoof} from './environment.js';
-import {createPedestrianVisual} from './pedestrian-visuals.js';
-import {createMinimap} from '../engine/minimap.js';
-import {drawRoadSurfaces,drawComplexMarkings,nearComplexJunction} from './road-visuals.js';
-import {createTrafficVisuals,createBeaconVisual,createImpactVisual,fitVehicleSprite} from './traffic-visuals.js';
+import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=007';
+import {nearCompartment} from '../engine/loadout.js?v=007';
+import {movingCarImpact} from '../engine/person-health.js?v=007';
+import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js?v=007';
+import {TrafficSimulation,signalState} from '../engine/traffic.js?v=007';
+import {footConfig,stepPedestrian,truckBody,pedestrianBody} from '../engine/pedestrian.js?v=007';
+import {beginVehicleInteraction,sampleVehicleInteraction,interactionReservation} from '../engine/vehicle-interaction.js?v=007';
+import {createCabDoorVisual} from './door-visual.js?v=007';
+import {nearestEntrance} from '../engine/game-state.js?v=007';
+import {damageSprite} from '../engine/damage.js?v=007';
+import {drawTexturedGround,drawRoof} from './environment.js?v=007';
+import {createPedestrianVisual} from './pedestrian-visuals.js?v=007';
+import {createMinimap} from '../engine/minimap.js?v=007';
+import {drawRoadSurfaces,drawComplexMarkings,nearComplexJunction} from './road-visuals.js?v=007';
+import {createTrafficVisuals,createBeaconVisual,createImpactVisual,fitVehicleSprite} from './traffic-visuals.js?v=007';
 
 // All styling here is deliberately provisional. Collision dimensions come from map data.
 const hex = value => Number.parseInt(value.replace('#',''),16);

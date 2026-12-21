@@ -1,7 +1,7 @@
 // Original, deterministic arcade traffic. Route geometry and timings are editable JSON.
-import {collides} from './collision.js';
-import {vehicleDimensions} from './vehicle-scale.js';
-import {buildRoutePoints,zoneContains} from './road-network.js';
+import {collides} from './collision.js?v=007';
+import {vehicleDimensions} from './vehicle-scale.js?v=007';
+import {buildRoutePoints,zoneContains} from './road-network.js?v=007';
 const mod = (x,n) => ((x%n)+n)%n;
 const approach = (v,target,d) => v<target?Math.min(v+d,target):Math.max(v-d,target);
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
