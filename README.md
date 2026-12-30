@@ -74,3 +74,7 @@ While stopped, tap DISPATCH and ACCEPT CALL. Load the four existing items into U
 The active call is now data/missions/first-fire.json. After arrival, exit, access COMPARTMENT by the rear or side and TAKE the hose. Close inventory, CONNECT HOSE there, walk within reach and HOLD TO SPRAY. Open DISPATCH for the incident report. Store the hose before another response. Reset restores the field test after failure.
 
 Prototype only. Automatic aim, straight hose with distance checks, simplified water and growth, procedural fire and smoke. No obstacle routing, refilling or real operational guidance. BUILD 008 preserved on archive/build-008, pending field feedback.
+
+## BUILD 010 — Water supply
+BUILD 009 field test passed, archived on archive/build-009. On foot tap the pace button or press F to cycle BRISK (previous run), SPRINT and WALK. Hold Shift to override with sprint. Pace stays selected across scenes. World speeds 64/112/28 px per second are prototype values.
+At First Fire, approach the blue hydrant west of the flames and tap CONNECT HYDRANT. The simulated supply refills Unit 01 even during spraying. Moving the truck beyond supply range disconnects it. Empty tank pauses spraying without failing the call. Single test hydrant, abstract supply line, no real operational procedure.

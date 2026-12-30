@@ -111,3 +111,4 @@ body[data-location="interior"] .person-panel{display:block}
 #fire-action{display:block;min-height:48px;width:100%;margin-top:5px;background:#285e78;font-size:12px;font-weight:bold}
 #fire-action:disabled{background:#333d42}
 body[data-location="interior"] #fire-panel{display:none}
+#supply{width:100%;min-height:44px;background:#15659f;margin-top:6px;font-weight:bold;font-size:12px}

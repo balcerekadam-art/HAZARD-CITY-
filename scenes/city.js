@@ -1,19 +1,19 @@
-import {createFireVisual} from './fire-visual.js?v=009';
-import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=009';
-import {nearCompartment} from '../engine/loadout.js?v=009';
-import {movingCarImpact} from '../engine/person-health.js?v=009';
-import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js?v=009';
-import {TrafficSimulation,signalState} from '../engine/traffic.js?v=009';
-import {footConfig,stepPedestrian,truckBody,pedestrianBody} from '../engine/pedestrian.js?v=009';
-import {beginVehicleInteraction,sampleVehicleInteraction,interactionReservation} from '../engine/vehicle-interaction.js?v=009';
-import {createCabDoorVisual} from './door-visual.js?v=009';
-import {nearestEntrance} from '../engine/game-state.js?v=009';
-import {damageSprite} from '../engine/damage.js?v=009';
-import {drawTexturedGround,drawRoof} from './environment.js?v=009';
-import {createPedestrianVisual} from './pedestrian-visuals.js?v=009';
-import {createMinimap} from '../engine/minimap.js?v=009';
-import {drawRoadSurfaces,drawComplexMarkings,nearComplexJunction} from './road-visuals.js?v=009';
-import {createTrafficVisuals,createBeaconVisual,createImpactVisual,fitVehicleSprite} from './traffic-visuals.js?v=009';
+import {createFireVisual} from './fire-visual.js?v=010';
+import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=010';
+import {nearCompartment} from '../engine/loadout.js?v=010';
+import {movingCarImpact} from '../engine/person-health.js?v=010';
+import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js?v=010';
+import {TrafficSimulation,signalState} from '../engine/traffic.js?v=010';
+import {footConfig,stepPedestrian,truckBody,pedestrianBody} from '../engine/pedestrian.js?v=010';
+import {beginVehicleInteraction,sampleVehicleInteraction,interactionReservation} from '../engine/vehicle-interaction.js?v=010';
+import {createCabDoorVisual} from './door-visual.js?v=010';
+import {nearestEntrance} from '../engine/game-state.js?v=010';
+import {damageSprite} from '../engine/damage.js?v=010';
+import {drawTexturedGround,drawRoof} from './environment.js?v=010';
+import {createPedestrianVisual} from './pedestrian-visuals.js?v=010';
+import {createMinimap} from '../engine/minimap.js?v=010';
+import {drawRoadSurfaces,drawComplexMarkings,nearComplexJunction} from './road-visuals.js?v=010';
+import {createTrafficVisuals,createBeaconVisual,createImpactVisual,fitVehicleSprite} from './traffic-visuals.js?v=010';
 
 // All styling here is deliberately provisional. Collision dimensions come from map data.
 const hex = value => Number.parseInt(value.replace('#',''),16);
@@ -190,7 +190,7 @@ export class CityScene extends Phaser.Scene{
       const button=document.querySelector('[data-control="'+control+'"]');button.querySelector('small').textContent=label;button.setAttribute('aria-label',description);
     }
     document.getElementById('control-mode').textContent=foot?'ON FOOT':'DRIVING RANGE';
-    document.getElementById('control-help').textContent=foot?'WASD / arrows · Shift: run · I: inventory · E: interact':'WASD / arrows · Space: handbrake · B: lights · H: siren · E: exit';
+    document.getElementById('control-help').textContent=foot?'WASD / arrows · F: pace · Shift: sprint · I: inventory · E: interact':'WASD / arrows · Space: handbrake · B: lights · H: siren · E: exit';
   }
   enterInterior(entrance){
     if(entrance.destination!=='station-01')return;
@@ -279,7 +279,7 @@ export class CityScene extends Phaser.Scene{
   renderHud(){
     const set=(id,value)=>{const el=document.getElementById(id);if(el.textContent!==String(value))el.textContent=String(value);};
     set('speed',Math.round(Math.abs(this.pedestrian?(this.pedestrian.moving?(this.pedestrian.moveSpeed??this.footConfig.speed):0):this.v.speed)/this.map.world.pixelsPerMetre*3.6));
-    set('gear',this.pedestrian?(this.pedestrian.running?'RUN':'FOOT'):this.v.destroyed?'—':this.v.speed>1?'D':this.v.speed< -1?'R':'N');
+    set('gear',this.pedestrian?(this.pedestrian.running?'SPRINT':this.pedestrian.brisk?'BRISK':'WALK'):this.v.destroyed?'—':this.v.speed>1?'D':this.v.speed< -1?'R':'N');
     const emergency=this.emergency.read();
     const response=emergency.beacons&&emergency.siren;
     const nearby=this.traffic.cars.some(c=>c.yielding&&Math.hypot(c.x-this.v.x,c.y-this.v.y)<this.trafficConfig.yielding.range);

@@ -69,3 +69,10 @@ test('pedestrian visible well ahead gives civilian enough time to stop safely',(
   for(let i=0;i<360;i++)sim.step(1/120,{x:50,y:50,angle:0,speed:0},map.vehicle,{},b);
   assert.equal(hits,0);assert.ok(!collides(p,foot,map.world,sim.collisionBodies));
 });
+test('three distinct paces preserve diagonal speed',()=>{
+ for(const [input,speed] of [[{},28],[{brisk:true},64],[{run:true},112]]){
+ const p={x:400,y:400,distance:0,angle:0};
+ stepPedestrian(p,{...input,right:true,forward:true},1,map.pedestrian,map.world,[]);
+ assert.ok(Math.abs(p.distance-speed)<1e-6);
+ }
+});

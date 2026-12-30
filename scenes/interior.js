@@ -1,7 +1,7 @@
-import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=009';
-import {stepPedestrian,footConfig} from '../engine/pedestrian.js?v=009';
-import {nearbyFixture} from '../engine/game-state.js?v=009';
-import {createPedestrianVisual} from './pedestrian-visuals.js?v=009';
+import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=010';
+import {stepPedestrian,footConfig} from '../engine/pedestrian.js?v=010';
+import {nearbyFixture} from '../engine/game-state.js?v=010';
+import {createPedestrianVisual} from './pedestrian-visuals.js?v=010';
 const set=(id,value)=>{const e=document.getElementById(id);if(e.textContent!==String(value))e.textContent=String(value);};
 function drawInterior(scene,map){
   const g=scene.add.graphics().setDepth(-1);
@@ -71,7 +71,7 @@ export class InteriorScene extends Phaser.Scene{
     this.shared.location='INTERIOR';this.shared.visits++;
     document.body.dataset.location='interior';document.body.dataset.mode='on-foot';
     set('location-name','FIRE STATION 01');set('location-detail','Hazardovice · Station interior');
-    set('control-mode','FIRE STATION');set('control-help','WASD / arrows · Shift: run · I: inventory · E: inspect / exit');
+    set('control-mode','FIRE STATION');set('control-help','WASD / arrows · F: pace · Shift: sprint · I: inventory · E: inspect / exit');
     this.controls.clear();this.renderHud();
   }
   closeItem(){this.openItem=null;document.getElementById('equipment-card').hidden=true;}
@@ -96,7 +96,7 @@ export class InteriorScene extends Phaser.Scene{
   resetTest(){if(!this.active)return;this.closeItem();this.loadoutUI.close();this.scene.stop();this.city.returnFromInterior(true);}
   renderHud(){
     const t=this.target();
-    set('speed',Math.round((this.p.moveSpeed??0)*.36));set('gear',this.p.running?'RUN':'FOOT');renderLoadoutHUD(this.shared);this.dispatchUI.render();
+    set('speed',Math.round((this.p.moveSpeed??0)*.36));set('gear',this.p.running?'SPRINT':this.p.brisk?'BRISK':'WALK');renderLoadoutHUD(this.shared);this.dispatchUI.render();
     document.getElementById('inventory').firstChild.textContent='INVENTORY ';
     set('status',this.exiting?'Leaving the station…':t?.kind==='exit'?'Fire station · Exit':t?.entry?'Inspect · '+t.entry.term:'Firefighter · Explore the station');
     set('interact-label',this.openItem?'CLOSE':this.exiting?'LEAVING…':t?.kind==='exit'?'EXIT STATION':t?.entry?'INSPECT':'INTERACT');

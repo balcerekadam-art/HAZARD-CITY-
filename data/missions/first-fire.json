@@ -26,6 +26,7 @@
     "effect": 1.5,
     "growth": 1.2,
     "lineLength": 165,
-    "range": 80
+    "range": 80,
+    "hydrant": {"x": 1480, "y": 800, "reach": 26, "length": 160, "rate": 16}
   }
 }

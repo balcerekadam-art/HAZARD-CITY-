@@ -1,4 +1,4 @@
-import {createFire} from './fire.js?v=009';
+import {createFire} from './fire.js?v=010';
 // One editable fictional field-test incident. Engine rules are not operational procedures.
 export function createDispatch(config=null){
   let phase,elapsed,report,fire;
@@ -19,7 +19,6 @@ export function createDispatch(config=null){
       if(c.health<=0||c.vehicle?.destroyed){api.fail(c.health<=0?'Firefighter incapacitated':'Unit 01 disabled');return;}
       if(phase==='onscene'){
         const result=fire.step(dt,c);
-        if(result==='empty')api.fail('Water depleted — reset the field test');
         if(result==='complete'){
           phase='complete';
           report={elapsed,condition:Math.round(c.vehicle.health),health:Math.round(c.health),message:config.report,fire:fire.snapshot()};

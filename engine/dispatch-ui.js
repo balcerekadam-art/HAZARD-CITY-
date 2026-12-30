@@ -1,4 +1,4 @@
-import {formatResponseTime} from './dispatch.js?v=009';
+import {formatResponseTime} from './dispatch.js?v=010';
 const labels={available:'CALL AVAILABLE',accepted:'PREPARE UNIT 01',responding:'EN ROUTE',onscene:'ON SCENE',complete:'INCIDENT CLOSED',failed:'RESPONSE FAILED',inactive:'NO CALL'};
 export function createDispatchUI(shared,context,clear){
   const m=shared.dispatch,card=document.getElementById('dispatch-card'),open=document.getElementById('dispatch-open'),action=document.getElementById('dispatch-action');
