@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+import {obstacleList,collides} from '../engine/vehicle.js';
+import {scaleMapVehicles} from '../engine/vehicle-scale.js';
+const read=p=>JSON.parse(readFileSync(new URL('../data/'+p,import.meta.url)));
+const map=scaleMapVehicles(read('maps/the-heart.json'));
+const inventory=read('equipment/loadout-01.json');
+const scenery=obstacleList(map);
+const missions=readdirSync(new URL('../data/missions/',import.meta.url)).filter(p=>p.endsWith('.json')).map(p=>read('missions/'+p));
+test('unique call IDs and station entrance references',()=>{
+  assert.ok(missions.length);
+  assert.equal(new Set(missions.map(m=>m.id)).size,missions.length);
+  assert.ok(map.entrances.some(e=>e.destination===read('maps/station-01.json').id));
+});
+for(const m of missions)test(m.id+' has available equipment and usable incident coordinates',()=>{
+  assert.equal(m.map,map.id);
+  assert.ok(m.required.every(w=>inventory.items.some(i=>i.word===w)));
+  assert.ok(m.required.length<=inventory.truckCapacity);
+  const point=p=>assert.ok(p.x>=0&&p.x<map.world.width&&p.y>=0&&p.y<map.world.height);
+  point(m.target);
+  assert.ok(m.target.radius>0);
+  assert.ok(!collides({...m.target,angle:0},map.vehicle,map.world,scenery));
+  if(!m.fire)return;
+  const f=m.fire,h=f.hydrant;
+  point(f);point(h);
+  for(const n of [f.capacity,f.initial,f.flow,f.effect,f.range,f.lineLength,h.reach,h.length,h.rate])assert.ok(Number.isFinite(n)&&n>0);
+  assert.ok(!collides({...h,angle:0},map.pedestrian,map.world,scenery));
+  assert.ok(Math.hypot(h.x-m.target.x,h.y-m.target.y)<=h.length);
+  assert.ok(Math.hypot(f.x-m.target.x,f.y-m.target.y)<=f.range+f.lineLength);
+});

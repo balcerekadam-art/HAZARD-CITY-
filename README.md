@@ -78,3 +78,5 @@ Prototype only. Automatic aim, straight hose with distance checks, simplified wa
 ## BUILD 010 — Water supply
 BUILD 009 field test passed, archived on archive/build-009. On foot tap the pace button or press F to cycle BRISK (previous run), SPRINT and WALK. Hold Shift to override with sprint. Pace stays selected across scenes. World speeds 64/112/28 px per second are prototype values.
 At First Fire, approach the blue hydrant west of the flames and tap CONNECT HYDRANT. The simulated supply refills Unit 01 even during spraying. Moving the truck beyond supply range disconnects it. Empty tank pauses spraying without failing the call. Single test hydrant, abstract supply line, no real operational procedure.
+
+Engineering handover and test command: [development status](docs/DEVELOPMENT_STATUS.md). Run `npm run verify` with Node 24.
