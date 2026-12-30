@@ -1,7 +1,7 @@
-import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=008';
-import {stepPedestrian,footConfig} from '../engine/pedestrian.js?v=008';
-import {nearbyFixture} from '../engine/game-state.js?v=008';
-import {createPedestrianVisual} from './pedestrian-visuals.js?v=008';
+import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=009';
+import {stepPedestrian,footConfig} from '../engine/pedestrian.js?v=009';
+import {nearbyFixture} from '../engine/game-state.js?v=009';
+import {createPedestrianVisual} from './pedestrian-visuals.js?v=009';
 const set=(id,value)=>{const e=document.getElementById(id);if(e.textContent!==String(value))e.textContent=String(value);};
 function drawInterior(scene,map){
   const g=scene.add.graphics().setDepth(-1);

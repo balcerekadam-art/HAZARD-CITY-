@@ -3,7 +3,7 @@ Emergency in Hazardovice!
 
 **RESPOND. RESCUE. REBUILD.**
 
-Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 008 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
+Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 009 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
 
 ## Play
 
@@ -68,3 +68,9 @@ Editable equipment: `data/equipment/loadout-01.json`. See `docs/BUILD-007.md`.
 ## BUILD 008 — DISPATCH
 
 While stopped, tap DISPATCH and ACCEPT CALL. Load the four existing items into Unit 01; board, stop and tap DISPATCH / RESPOND. Follow the amber world and minimap marker to the residential block, stop within the marked area and open DISPATCH for your arrival report. The response timer starts at RESPOND. Replay with NEW CALL or reset the field test. The incident and required equipment are editable in `data/missions/dispatch-01.json`. This is a fictional game mechanic, not an operational procedure. See `docs/BUILD-008.md`.
+
+## BUILD 009 — FIRST FIRE
+
+The active call is now data/missions/first-fire.json. After arrival, exit, access COMPARTMENT by the rear or side and TAKE the hose. Close inventory, CONNECT HOSE there, walk within reach and HOLD TO SPRAY. Open DISPATCH for the incident report. Store the hose before another response. Reset restores the field test after failure.
+
+Prototype only. Automatic aim, straight hose with distance checks, simplified water and growth, procedural fire and smoke. No obstacle routing, refilling or real operational guidance. BUILD 008 preserved on archive/build-008, pending field feedback.

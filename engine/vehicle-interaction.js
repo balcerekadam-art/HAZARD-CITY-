@@ -1,6 +1,6 @@
 // Fixed-step animated boarding; temporary door art is purely visual.
-import {collides,sweepMove} from './collision.js?v=008';
-import {truckBody} from './pedestrian.js?v=008';
+import {collides,sweepMove} from './collision.js?v=009';
+import {truckBody} from './pedestrian.js?v=009';
 const clamp=v=>Math.max(0,Math.min(1,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);

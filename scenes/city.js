@@ -1,18 +1,19 @@
-import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=008';
-import {nearCompartment} from '../engine/loadout.js?v=008';
-import {movingCarImpact} from '../engine/person-health.js?v=008';
-import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js?v=008';
-import {TrafficSimulation,signalState} from '../engine/traffic.js?v=008';
-import {footConfig,stepPedestrian,truckBody,pedestrianBody} from '../engine/pedestrian.js?v=008';
-import {beginVehicleInteraction,sampleVehicleInteraction,interactionReservation} from '../engine/vehicle-interaction.js?v=008';
-import {createCabDoorVisual} from './door-visual.js?v=008';
-import {nearestEntrance} from '../engine/game-state.js?v=008';
-import {damageSprite} from '../engine/damage.js?v=008';
-import {drawTexturedGround,drawRoof} from './environment.js?v=008';
-import {createPedestrianVisual} from './pedestrian-visuals.js?v=008';
-import {createMinimap} from '../engine/minimap.js?v=008';
-import {drawRoadSurfaces,drawComplexMarkings,nearComplexJunction} from './road-visuals.js?v=008';
-import {createTrafficVisuals,createBeaconVisual,createImpactVisual,fitVehicleSprite} from './traffic-visuals.js?v=008';
+import {createFireVisual} from './fire-visual.js?v=009';
+import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=009';
+import {nearCompartment} from '../engine/loadout.js?v=009';
+import {movingCarImpact} from '../engine/person-health.js?v=009';
+import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js?v=009';
+import {TrafficSimulation,signalState} from '../engine/traffic.js?v=009';
+import {footConfig,stepPedestrian,truckBody,pedestrianBody} from '../engine/pedestrian.js?v=009';
+import {beginVehicleInteraction,sampleVehicleInteraction,interactionReservation} from '../engine/vehicle-interaction.js?v=009';
+import {createCabDoorVisual} from './door-visual.js?v=009';
+import {nearestEntrance} from '../engine/game-state.js?v=009';
+import {damageSprite} from '../engine/damage.js?v=009';
+import {drawTexturedGround,drawRoof} from './environment.js?v=009';
+import {createPedestrianVisual} from './pedestrian-visuals.js?v=009';
+import {createMinimap} from '../engine/minimap.js?v=009';
+import {drawRoadSurfaces,drawComplexMarkings,nearComplexJunction} from './road-visuals.js?v=009';
+import {createTrafficVisuals,createBeaconVisual,createImpactVisual,fitVehicleSprite} from './traffic-visuals.js?v=009';
 
 // All styling here is deliberately provisional. Collision dimensions come from map data.
 const hex = value => Number.parseInt(value.replace('#',''),16);
@@ -152,6 +153,7 @@ export class CityScene extends Phaser.Scene{
       this.add.text(e.x,e.y+14,'ENTRANCE',{fontFamily:'Arial',fontSize:'9px',fontStyle:'bold',color:'#f9edc3',backgroundColor:'#40483d',padding:{x:3,y:2}}).setOrigin(.5).setDepth(2);
     }
     this.dropVisual=this.add.graphics().setDepth(8);
+    this.drawFire=createFireVisual(this);
     this.dispatchMarker=this.add.graphics().setDepth(3);
     this.dispatchLabel=this.add.text(0,0,'ARRIVAL AREA',{fontFamily:'Arial',fontSize:'12px',fontStyle:'bold',color:'#ffdc92',backgroundColor:'#36312a',padding:{x:5,y:3}}).setOrigin(.5).setDepth(4).setVisible(false);
     this.footVisual=createPedestrianVisual(this,this.footConfig);
@@ -170,7 +172,7 @@ export class CityScene extends Phaser.Scene{
   }
   resetVehicle(){
     if(!this.ready)return;
-    this.mode='driving';this.pedestrian=null;this.notice='';this.noticeUntil=0;this.transition=null;this.enteringInterior=false;this.shared.reset();this.loadoutUI.close();this.dispatchUI.close();
+    this.mode='driving';this.pedestrian=null;this.notice='';this.noticeUntil=0;this.transition=null;this.enteringInterior=false;this.shared.reset();this.drawFire();this.loadoutUI.close();this.dispatchUI.close();
     this.cameras.main.off('camerafadeoutcomplete');this.cameras.main.resetFX();this.doorVisual(this.v,null,0);
     this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);this.emergency.setDisabled(false);this.emergency.reset();this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);this.switchMode("driving");this.renderTruck();this.footVisual.render(null);this.cameras.main.centerOn(this.v.x,this.v.y);this.trafficVisuals(this.traffic);this.renderHud();
   }
@@ -265,6 +267,7 @@ export class CityScene extends Phaser.Scene{
     drawDroppedItems(this.dropVisual,this.shared.loadout,"CITY");
     if(this.shared.health.value<=0){this.shared.dispatch.fail("Firefighter incapacitated");this.loadoutUI.close();this.dispatchUI.close();this.controls.clear();}
     if(this.v.destroyed){this.shared.dispatch.fail("Unit 01 disabled");this.dispatchUI.close();}
+    this.drawFire();
     const target=this.shared.dispatch.target();
     if(this.lastDispatchTarget!==target){this.lastDispatchTarget=target;this.dispatchMarker.clear();this.dispatchLabel.setVisible(!!target);if(target){this.dispatchMarker.fillStyle(0xffc15c,.14).fillCircle(target.x,target.y,target.radius).lineStyle(2,0xffcb70,.95).strokeCircle(target.x,target.y,target.radius);this.dispatchLabel.setPosition(target.x,target.y-target.radius-10);}}
     this.trafficVisuals(this.traffic);

@@ -1,0 +1,31 @@
+{
+  "id": "first-fire",
+  "map": "the-heart-test-02",
+  "title": "First fire",
+  "address": "Residential block, The Heart",
+  "briefing": "Smoke reported outside a residential block. Load Unit 01 and stop in the amber ring. Take the hose, connect it beside the compartment and put out the fire.",
+  "required": [
+    "hose",
+    "scba",
+    "extinguisher",
+    "radio"
+  ],
+  "target": {
+    "x": 1540,
+    "y": 823,
+    "radius": 60
+  },
+  "stopSpeed": 8,
+  "report": "Unit 01 to Control. Fire extinguished. Incident closed.",
+  "fire": {
+    "x": 1590,
+    "y": 776,
+    "initial": 60,
+    "capacity": 100,
+    "flow": 8,
+    "effect": 1.5,
+    "growth": 1.2,
+    "lineLength": 165,
+    "range": 80
+  }
+}

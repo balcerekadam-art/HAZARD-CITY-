@@ -1,5 +1,5 @@
-import {formatResponseTime} from './dispatch.js?v=008';
-const labels={available:'CALL AVAILABLE',accepted:'PREPARE UNIT 01',responding:'EN ROUTE',complete:'ARRIVAL CONFIRMED',failed:'RESPONSE FAILED',inactive:'NO CALL'};
+import {formatResponseTime} from './dispatch.js?v=009';
+const labels={available:'CALL AVAILABLE',accepted:'PREPARE UNIT 01',responding:'EN ROUTE',onscene:'ON SCENE',complete:'INCIDENT CLOSED',failed:'RESPONSE FAILED',inactive:'NO CALL'};
 export function createDispatchUI(shared,context,clear){
   const m=shared.dispatch,card=document.getElementById('dispatch-card'),open=document.getElementById('dispatch-open'),action=document.getElementById('dispatch-action');
   const set=(id,value)=>{const e=document.getElementById(id);if(e.textContent!==String(value))e.textContent=String(value);};
@@ -13,8 +13,8 @@ export function createDispatchUI(shared,context,clear){
       if(!api.active)return;
       set('dispatch-title',m.config.title);set('dispatch-address',m.config.address);
       set('dispatch-brief',s.phase==='complete'?s.report.message:s.phase==='failed'?s.report.reason:m.config.briefing);
-      set('dispatch-detail',s.phase==='complete'?'Response time '+formatResponseTime(s.report.elapsed)+' · Vehicle '+s.report.condition+'% · Firefighter '+s.report.health+'%':s.phase==='failed'?'Response time '+formatResponseTime(s.elapsed):s.phase==='responding'?'Follow the amber marker. Stop Unit 01 within the arrival area. Time: '+formatResponseTime(s.elapsed):missing.length?'Load: '+missing.map(w=>terms[w]??w).join(', ')+'.':'All required equipment aboard. Board and stop Unit 01 to respond.');
-      action.hidden=s.phase==='responding'||s.phase==='inactive';action.disabled=s.phase==='accepted'&&!m.canDeploy(c);
+      set('dispatch-detail',m.fire?m.fire.status(c)+' · Arrival '+formatResponseTime(s.elapsed):s.phase==='complete'?'Response time '+formatResponseTime(s.report.elapsed)+' · Vehicle '+s.report.condition+'% · Firefighter '+s.report.health+'%':s.phase==='failed'?'Response time '+formatResponseTime(s.elapsed)+' · Reset to retry':s.phase==='responding'?'Follow the amber marker. Stop Unit 01 within the arrival area. Time: '+formatResponseTime(s.elapsed):missing.length?'Load: '+missing.map(w=>terms[w]??w).join(', ')+'.':'All required equipment aboard. Board and stop Unit 01 to respond.');
+      action.hidden=s.phase==='failed'||!!m.fire||s.phase==='responding'||s.phase==='inactive';action.disabled=s.phase==='accepted'&&!m.canDeploy(c);
       action.textContent=s.phase==='available'?'ACCEPT CALL':s.phase==='accepted'?'RESPOND':s.phase==='complete'||s.phase==='failed'?'NEW CALL':'';
     }
   };

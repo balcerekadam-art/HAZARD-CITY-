@@ -107,3 +107,7 @@ body[data-location="interior"] .person-panel{display:block}
 #dispatch-action{background:#615139;border-color:#b59b6e}
 #dispatch-action:disabled{opacity:.45}
 #dispatch-action[hidden]{display:none}
+#fire-panel{position:absolute;right:14px;bottom:80px;text-align:right;font-size:12px;background:#1a2225ef;border:1px solid #dcb875;border-radius:7px;padding:8px;color:#ffe4ad}
+#fire-action{display:block;min-height:48px;width:100%;margin-top:5px;background:#285e78;font-size:12px;font-weight:bold}
+#fire-action:disabled{background:#333d42}
+body[data-location="interior"] #fire-panel{display:none}
