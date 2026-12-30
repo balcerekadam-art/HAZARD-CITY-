@@ -1,4 +1,4 @@
-import {createFire} from './fire.js?v=010';
+import {createFire} from './fire.js?v=013';
 // One editable fictional field-test incident. Engine rules are not operational procedures.
 export function createDispatch(config=null){
   let phase,elapsed,report,fire;

@@ -2,12 +2,12 @@ import {createDispatchUI} from './dispatch-ui.js?v=010';
 import {createLoadoutUI} from './loadout-ui.js?v=010';
 import {createInput} from './input.js?v=010';
 import {scaleMapVehicles} from './vehicle-scale.js?v=010';
-import {createGameState} from './game-state.js?v=010';
+import {createGameState} from './game-state.js?v=013';
 import {createEmergencyControls} from './emergency.js?v=010';
 const loading = document.getElementById('loading');
 try {
   if (!window.Phaser) throw new Error('Phaser could not be loaded. Check your connection and reload.');
-  const {CityScene} = await import('../scenes/city.js?v=010');
+  const {CityScene} = await import('../scenes/city.js?v=013');
   const response = await fetch(new URL('../data/maps/the-heart.json?v=010',import.meta.url));
   if (!response.ok) throw new Error('The neighbourhood map could not be loaded.');
   const map = scaleMapVehicles(await response.json());
@@ -26,7 +26,7 @@ try {
   scene = new CityScene(map,input,traffic,emergency,shared);
   interior=new InteriorScene(station,vocabulary,input,shared,map.pedestrian,scene);
   scene.loadoutUI=interior.loadoutUI=loadoutUI;
-  const context=()=>({person:interior.active?null:scene.pedestrian,dimensions:scene.config,spray:scene.spray&&!dispatchUI.active,ready:!!scene.ready,driving:!interior.active&&scene.mode==='driving',busy:!!(scene.transition||scene.enteringInterior&&!interior.active||interior.active&&interior.exiting||loadoutUI.active||interior.active&&interior.openItem),vehicle:scene.v,health:shared.health.value,loadout:shared.loadout});
+  const context=()=>({blocks:map.blocks,person:interior.active?null:scene.pedestrian,dimensions:scene.config,spray:scene.spray&&!dispatchUI.active,ready:!!scene.ready,driving:!interior.active&&scene.mode==='driving',busy:!!(scene.transition||scene.enteringInterior&&!interior.active||interior.active&&interior.exiting||loadoutUI.active||interior.active&&interior.openItem),vehicle:scene.v,health:shared.health.value,loadout:shared.loadout});
   const dispatchUI=createDispatchUI(shared,context,input.clear);
   scene.dispatchUI=interior.dispatchUI=dispatchUI;
   scene.dispatchContext=interior.dispatchContext=context;

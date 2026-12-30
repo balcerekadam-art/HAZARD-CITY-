@@ -13,10 +13,15 @@
 
 ## Next engineering tasks
 1. Browser smoke checks implemented in tools/browser-check.cjs. The station uses the regular map. The isolated hydrant scenario overrides spawn, traffic and equipment requirements only inside the test. Physical iPad acceptance remains pending.
-2. Prototype hose routing on an experimental branch. Cover building corners, retracing and length limits with tests before touching the driving model. Present substantial gameplay choices to Ada.
+2. BUILD 013 implements building corner routing. Next, check hose handling during play and consider slack or extra obstacles only if needed.
 3. Keep the world editor, save format and broader architecture proposals open for creative approval. There is no need to migrate the engine to start the first two tasks.
 
-Known limitations include straight hose segments, automatic aim, a single test hydrant, procedural effects, and loss of progress on reload. These are fictional balancing rules.
+Known limitations include simplified taut hoses, automatic aim, a single test hydrant, procedural effects, and loss of progress on reload. These are fictional balancing rules.
 
 ## Engineering 012
-Use Node 24, npm ci --prefix tools/qa --ignore-scripts, then NODE_PATH="$PWD/tools/qa/node_modules" CHROME_BIN=/usr/bin/google-chrome node tools/browser-check.cjs. GitHub Actions runs this after npm run verify. Tests use the pinned Phaser package locally instead of relying on the CDN. Touch emulation checks tap targets at 1180×820, 390×844 and 844×390. Movement uses keyboard input. This does not certify physical Safari, every device size, the CDN or a complete field mission. Next task is the hose routing prototype.
+Use Node 24, npm ci --prefix tools/qa --ignore-scripts, then NODE_PATH="$PWD/tools/qa/node_modules" CHROME_BIN=/usr/bin/google-chrome node tools/browser-check.cjs. GitHub Actions runs this after npm run verify. Tests use the pinned Phaser package locally instead of relying on the CDN. Touch emulation checks tap targets at 1180×820, 390×844 and 844×390. Movement uses keyboard input. This does not certify physical Safari, every device size, the CDN or a complete field mission. 
+
+## BUILD 013 — Hose routing
+Pre-change revision 6f3fe86 is retained on archive/pre-hose-013. The active runtime now uses engine/hose.js for both lines. The attack line rejects an overlength movement step and supports manual disconnection. The supply line detaches beyond range. Building rectangles are the only hose obstacles. Routing uses straight segments and local corner detours, without slack or a real-world pressure model. No driving tuning changes.
+
+Local Chromium test passed using a fixture with modified spawn, target, hydrant, traffic and equipment. It takes the hose through the compartment UI, connects, rounds an existing block, reaches the limit, retraces, disconnects and resets. The published incident still uses the original map and mission. Physical iPad field test pending. Check how it feels to reverse direction when taut and whether the disconnect button is easy to use.

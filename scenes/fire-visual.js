@@ -7,6 +7,18 @@ export function createFireVisual(scene){
   panel.append(supply);
   supply.onclick=()=>m.fire?.attach(scene.dispatchContext());
   const label=scene.add.text(h.x,h.y-16,'HYDRANT',{fontFamily:'Arial',fontSize:'10px',backgroundColor:'#15558a',color:'#ffffff',padding:{x:4,y:2}}).setOrigin(.5).setDepth(9).setVisible(false);
+  const hoses=scene.add.graphics().setDepth(7);
+  const detach=document.createElement('button');
+  detach.id='detach-line';detach.hidden=true;panel.append(detach);
+  detach.onclick=()=>{release();m.fire?.disconnect();};
+  function drawLine(line,colour){
+    if(line.points.length<2)return;
+    for(const [width,tint] of [[4,0x35312b],[2.5,colour]]){
+      hoses.lineStyle(width,tint).beginPath().moveTo(line.points[0].x,line.points[0].y);
+      for(const p of line.points.slice(1))hoses.lineTo(p.x,p.y);
+      hoses.strokePath();
+    }
+  }
   let pointer=null;
   const release=()=>{pointer=null;scene.spray=false;};
   button.onpointerdown=e=>{
@@ -22,13 +34,20 @@ export function createFireVisual(scene){
   window.addEventListener('blur',release);
   document.addEventListener('visibilitychange',release);
   return ()=>{
-    g.clear();
+    g.clear();hoses.clear();
     const fire=m.fire;
     panel.hidden=!fire;label.setVisible(!!fire);
     if(!fire){release();return;}
     const c=scene.dispatchContext(),s=fire.snapshot(),p=c.person;
     supply.hidden=!fire.canSupply(c);
-    if(s.supply)g.lineStyle(3,0x55baff).lineBetween(h.x,h.y,c.vehicle.x,c.vehicle.y);
+    if(s.supply)drawLine(s.feed,0x55baff);
+    detach.hidden=!s.connected;
+    if(s.connected){
+      const pct=Math.min(100,Math.round(100*s.attack.length/s.attack.limit));
+      const caption=(s.taut?'AT LIMIT':'HOSE '+pct+'%')+' · DISCONNECT';
+      if(detach.textContent!==caption)detach.textContent=caption;
+      drawLine(s.attack,s.taut?0xff7850:0xe6be78);
+    }
     g.fillStyle(0x1666ba).fillCircle(h.x,h.y,8).lineStyle(2,0xffffff).strokeCircle(h.x,h.y,8);
     const hint=fire.status(c);
     if(hint!=='Hold to spray')release();
@@ -36,7 +55,7 @@ export function createFireVisual(scene){
     button.disabled=hint!=='Connect hose'&&hint!=='Hold to spray';
     const line='FIRE '+Math.ceil(s.intensity)+'% · WATER '+Math.ceil(100*s.water/f.capacity)+'%'+(s.supply?' · HYDRANT ON':'');
     if(info.textContent!==line)info.textContent=line;
-    if(s.connected&&p)g.lineStyle(3,0xd3ae65).lineBetween(c.vehicle.x,c.vehicle.y,p.x,p.y);
+
     const r=5+14*s.intensity/100;
     for(let i=0;i<5;i++){
       const a=i*1.257+s.time*.6,x=f.x+Math.cos(a)*r*.55,y=f.y+Math.sin(a)*r*.55;

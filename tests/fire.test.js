@@ -31,3 +31,16 @@ test('supply detaches beyond range and cannot be attached remotely',()=>{
  const {m,c}=ready();c.person={x:1480,y:800};assert.ok(m.fire.attach(c));
  c.vehicle.x+=200;m.step(.1,c);assert.ok(!m.fire.snapshot().supply);assert.ok(!m.fire.attach(c));
 });
+test('taut line rejects a step, permits return and can be detached',()=>{
+ const {m,c}=ready();c.person={x:1706,y:823};assert.equal(m.fire.canMove(c),false);
+ assert.ok(m.fire.snapshot().taut);
+ c.person.x=1704;assert.ok(m.fire.canMove(c));m.step(.01,c);
+ assert.equal(m.fire.snapshot().attack.length,164);
+ m.fire.disconnect();assert.ok(!m.fire.snapshot().connected);assert.ok(m.fire.canMove(c));
+});
+test('water jet cannot pass through a wall and feed uses the routed distance',()=>{
+ const {m,c}=ready();c.blocks=[{x:1550,y:780,w:10,h:20}];
+ m.step(.1,c);assert.equal(m.fire.snapshot().water,100);
+ c.person={x:1480,y:800};c.blocks=[{x:1500,y:780,w:10,h:60}];
+ assert.ok(m.fire.attach(c));assert.ok(m.fire.snapshot().feed.points.length>2);
+});

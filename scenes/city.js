@@ -1,4 +1,4 @@
-import {createFireVisual} from './fire-visual.js?v=010';
+import {createFireVisual} from './fire-visual.js?v=013';
 import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=010';
 import {nearCompartment} from '../engine/loadout.js?v=010';
 import {movingCarImpact} from '../engine/person-health.js?v=010';
@@ -222,6 +222,7 @@ export class CityScene extends Phaser.Scene{
     const transition=beginVehicleInteraction(this.mode==='driving'?'exit':'enter',this.v,this.config,this.footConfig,this.map.world,obstacles,this.pedestrian);
     if(!transition)return notify(this.mode==='driving'?'No clear space at either cab door':'Move closer to a cab door');
     this.v.speed=this.v.driftX=this.v.driftY=0;this.v.impact=null;this.v.collided=false;
+    if(transition.kind==='enter')this.shared.dispatch.fire?.disconnect();
     this.transition=transition;this.notice='';this.controls.clear();this.emergency.setDisabled(true);
     this.renderHud();
   }
@@ -251,7 +252,11 @@ export class CityScene extends Phaser.Scene{
       else if(this.enteringInterior){/* lock walking while crossing the building doorway */}
       else if(this.mode==='driving')stepVehicle(this.v,input,step,this.config,this.map.world,[...this.obstacles,...this.traffic.collisionBodies]);
       else {
+        const fire=this.shared.dispatch.fire,previous=fire?{...this.pedestrian}:null;
         stepPedestrian(this.pedestrian,this.loadoutUI.active?{}:input,step,this.footConfig,this.map.world,[...this.obstacles,...this.traffic.collisionBodies,truckBody(this.v,this.config)]);
+        if(fire&&this.pedestrian.moving&&!fire.canMove(this.dispatchContext())){
+          Object.assign(this.pedestrian,previous,{moving:false,running:false,brisk:false,moveSpeed:0,contact:null});
+        }
         const impact=movingCarImpact(this.pedestrian.contact);if(impact>0)this.shared.health.hit(impact);
       }
       if(this.v.destroyed&&!wasDestroyed)this.emergency.setDisabled(true);

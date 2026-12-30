@@ -50,16 +50,22 @@ async function run(){
     await tap('#interact');await page.waitForFunction(()=>!window.hazardCity.snapshot().interior);
     assert.equal(await page.locator(pace+' small').innerText(),'SPRINT');
     console.log('PASS: loadout gate, pace cycle, station entry, sprint and return');
-    // Keep the real incident coordinates. Start the truck in the arrival ring and waive kit for this isolated UI check.
+    // Place the truck and hydrant beside the south-west corner of a real block for this isolated UI check.
     for(const [file,change] of [
-      ['maps/the-heart',m=>Object.assign(m.spawn,{x:1540,y:823})],
-      ['missions/first-fire',m=>m.required=[]],
+      ['maps/the-heart',m=>Object.assign(m.spawn,{x:1650,y:823})],
+      ['missions/first-fire',m=>{m.required=[];m.target.x=1650;m.fire.hydrant.x=1590;}],
       ['traffic/the-heart',m=>m.civilianVehicles=[]]
     ]){
       await page.route('**/data/'+file+'.json*',async route=>{
         const json=JSON.parse(fs.readFileSync('data/'+file+'.json'));change(json);await route.fulfill({json});
       });
     }
+    // Seed the equipment compartment only in this isolated browser fixture.
+    await page.route('**/engine/main.js*',route=>{
+      const body=fs.readFileSync('engine/main.js','utf8').replace('const loadoutUI=',
+        "for(const item of loadoutConfig.items)shared.loadout.transfer(item.id,'station','truck');const loadoutUI=");
+      return route.fulfill({body,contentType:'text/javascript'});
+    });
     await boot();
     for(let i=0;i<2;i++){await tap('#dispatch-open');await tap('#dispatch-action');}
     await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.phase==='onscene');
@@ -78,6 +84,20 @@ async function run(){
     }
     await tap('#supply');
     await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.fire.supply);
+    await page.setViewportSize({width:1180,height:820});
+    await move('ArrowRight',()=>window.hazardCity.snapshot().pedestrian.x>=1630);
+    await tap('#inventory');
+    await page.locator('.item-row').filter({hasText:'Fire hose'}).getByRole('button',{name:'TAKE'}).tap();
+    await tap('#close-loadout');await tap('#fire-action');
+    await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.fire.connected);
+    await move('ArrowLeft',()=>window.hazardCity.snapshot().pedestrian.x<=1575);
+    await move('ArrowUp',()=>window.hazardCity.snapshot().dispatch.fire.taut);
+    const line=await page.evaluate(()=>window.hazardCity.snapshot().dispatch.fire.attack);
+    assert.ok(line.points.length>=3&&line.length<=line.limit);
+    await move('ArrowDown',()=>window.hazardCity.snapshot().dispatch.fire.attack.points.length===2);
+    await tap('#detach-line');
+    await page.waitForFunction(()=>!window.hazardCity.snapshot().dispatch.fire.connected);
+    console.log('PASS: compartment, corner, taut line, retracing and disconnection');
     await tap('#reset');
     await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.phase==='available'&&document.querySelector('#fire-panel').hidden);
     assert.deepEqual(errors,[]);

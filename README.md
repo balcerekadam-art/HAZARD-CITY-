@@ -3,7 +3,7 @@ Emergency in Hazardovice!
 
 **RESPOND. RESCUE. REBUILD.**
 
-Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 009 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
+Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 013 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
 
 ## Play
 
@@ -80,3 +80,7 @@ BUILD 009 field test passed, archived on archive/build-009. On foot tap the pace
 At First Fire, approach the blue hydrant west of the flames and tap CONNECT HYDRANT. The simulated supply refills Unit 01 even during spraying. Moving the truck beyond supply range disconnects it. Empty tank pauses spraying without failing the call. Single test hydrant, abstract supply line, no real operational procedure.
 
 Engineering handover and test command: [development status](docs/DEVELOPMENT_STATUS.md). Run `npm run verify` with Node 24.
+
+## BUILD 013 — Hose routing
+
+Both lines bend around building footprints. Follow the percentage on the DISCONNECT button. At the limit, retrace your route or disconnect and return to the compartment to reconnect. The blue supply line releases if the truck drives beyond its routed reach. A wall also blocks the water jet. This is a simplified taut-line game model. It excludes slack, hose collisions with traffic or props and hydraulic simulation. See docs/DEVELOPMENT_STATUS.md for QA scope.
