@@ -12,8 +12,11 @@
 - Existing art notes are in assets/BUILD-005-ARTWORK.md, assets/BUILD-006-ARTWORK.md and assets/vehicles/README.md.
 
 ## Next engineering tasks
-1. Add a repeatable browser smoke test for pace selection across scene transitions and the hydrant prompt. Check the touch layout on small screens. Keep any physical-device findings separate.
+1. Browser smoke checks implemented in tools/browser-check.cjs. The station uses the regular map. The isolated hydrant scenario overrides spawn, traffic and equipment requirements only inside the test. Physical iPad acceptance remains pending.
 2. Prototype hose routing on an experimental branch. Cover building corners, retracing and length limits with tests before touching the driving model. Present substantial gameplay choices to Ada.
 3. Keep the world editor, save format and broader architecture proposals open for creative approval. There is no need to migrate the engine to start the first two tasks.
 
 Known limitations include straight hose segments, automatic aim, a single test hydrant, procedural effects, and loss of progress on reload. These are fictional balancing rules.
+
+## Engineering 012
+Use Node 24, npm ci --prefix tools/qa --ignore-scripts, then NODE_PATH="$PWD/tools/qa/node_modules" CHROME_BIN=/usr/bin/google-chrome node tools/browser-check.cjs. GitHub Actions runs this after npm run verify. Tests use the pinned Phaser package locally instead of relying on the CDN. Touch emulation checks tap targets at 1180×820, 390×844 and 844×390. Movement uses keyboard input. This does not certify physical Safari, every device size, the CDN or a complete field mission. Next task is the hose routing prototype.

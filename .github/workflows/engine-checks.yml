@@ -18,3 +18,8 @@ jobs:
         with:
           node-version: 24
       - run: npm run verify
+      - run: npm ci --prefix tools/qa --ignore-scripts --no-audit --no-fund
+      - run: node tools/browser-check.cjs
+        env:
+          NODE_PATH: ${{ github.workspace }}/tools/qa/node_modules
+          CHROME_BIN: /usr/bin/google-chrome
