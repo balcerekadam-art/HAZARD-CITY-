@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createGameState} from '../engine/game-state.js';
 const read=p=>JSON.parse(readFileSync(new URL('../data/'+p+'.json',import.meta.url)));
-function setup(){
- const cfg=read('missions/first-fire'),state=createGameState(read('equipment/loadout-01'),cfg);
+function setup(multiple=false){
+ const cfg=read('missions/first-fire');
+ if(!multiple){for(const key of ['zones','ignitionHeat','heating','cooling','spreadRadius'])delete cfg.fire[key];}
+ const state=createGameState(read('equipment/loadout-01'),cfg);
  const {loadout,dispatch:m}=state;
  for(const i of loadout.config.items)loadout.transfer(i.id,'station','truck');
  const c={loadout,health:100,vehicle:{x:1540,y:823,speed:0,driftX:0,driftY:0,angle:0,health:90},dimensions:read('maps/the-heart').vehicle,driving:true};
@@ -13,8 +15,8 @@ function setup(){
  c.driving=false;c.person={x:1530,y:795};
  return {m,c,state};
 }
-function ready(){
- const {m,c,state}=setup();c.loadout.transfer('hose-1','truck','carried');assert.ok(m.fire.connect(c));c.spray=true;return {m,c,state};
+function ready(multiple=false){
+ const {m,c,state}=setup(multiple);c.loadout.transfer('hose-1','truck','carried');assert.ok(m.fire.connect(c));c.spray=true;return {m,c,state};
 }
 test('hose required at compartment',()=>{const {m,c}=setup();assert.ok(!m.fire.connect(c));c.loadout.transfer('hose-1','truck','carried');c.person.x+=100;assert.ok(!m.fire.connect(c));});
 test('arrival clock freezes, fire grows and spray consumes water',()=>{const {m,c}=ready();c.spray=false;m.step(2,c);assert.ok(m.fire.snapshot().intensity>60);c.spray=true;m.step(1,c);assert.equal(m.fire.snapshot().water,92);assert.equal(m.snapshot().elapsed,2);});
@@ -43,4 +45,42 @@ test('water jet cannot pass through a wall and feed uses the routed distance',()
  m.step(.1,c);assert.equal(m.fire.snapshot().water,100);
  c.person={x:1480,y:800};c.blocks=[{x:1500,y:780,w:10,h:60}];
  assert.ok(m.fire.attach(c));assert.ok(m.fire.snapshot().feed.points.length>2);
+});
+test('neighbouring heat spreads, hot zones reignite, cooling every zone closes dispatch',()=>{
+ const {m,c}=ready(true);
+ const zones=()=>m.fire.snapshot().zones;
+ c.spray=false;
+ for(let i=0;i<200;i++)m.step(.1,c);
+ assert.ok(zones()[2].intensity>0);
+ assert.ok(zones()[2].smoke>0);
+ c.person={x:1480,y:800};
+ assert.ok(m.fire.attach(c));
+ c.person={x:1590,y:780};c.spray=true;
+ const before=zones();
+ for(let i=0;i<120&&zones()[0].intensity>0;i++)m.step(.1,c);
+ assert.equal(zones()[0].intensity,0);
+ assert.ok(zones()[1].intensity>=before[1].intensity);
+ assert.ok(zones()[0].heat>=m.config.fire.ignitionHeat);
+ c.spray=false;
+ for(let i=0;i<22;i++)m.step(.1,c);
+ assert.ok(zones()[0].intensity>0);
+ c.spray=true;
+ c.person={x:1620,y:790};
+ for(let i=0;i<2000&&m.fire;i++)m.step(.1,c);
+ assert.equal(m.snapshot().phase,'complete');
+ assert.ok(m.snapshot().report.fire.zones.every(z=>!z.intensity&&z.heat<40));
+});
+test('a building blocks spread and auto-aim selects a reachable zone',()=>{
+ const {m,c}=ready(true);
+ c.blocks=[{x:1660,y:760,w:8,h:40}];
+ c.spray=false;
+ for(let i=0;i<200;i++)m.step(.1,c);
+ assert.equal(m.fire.snapshot().zones[2].heat,0);
+ c.person={x:1644,y:785};c.spray=true;
+ const before=m.fire.snapshot();
+ m.step(.25,c);
+ const after=m.fire.snapshot();
+ assert.equal(after.jet.x,1640);
+ assert.ok(after.zones[1].heat<before.zones[1].heat);
+ assert.ok(after.zones[0].intensity>=before.zones[0].intensity);
 });

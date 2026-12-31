@@ -25,3 +25,9 @@ Use Node 24, npm ci --prefix tools/qa --ignore-scripts, then NODE_PATH="$PWD/too
 Pre-change revision 6f3fe86 is retained on archive/pre-hose-013. The active runtime now uses engine/hose.js for both lines. The attack line rejects an overlength movement step and supports manual disconnection. The supply line detaches beyond range. Building rectangles are the only hose obstacles. Routing uses straight segments and local corner detours, without slack or a real-world pressure model. No driving tuning changes.
 
 Local Chromium test passed using a fixture with modified spawn, target, hydrant, traffic and equipment. It takes the hose through the compartment UI, connects, rounds an existing block, reaches the limit, retraces, disconnects and resets. The published incident still uses the original map and mission. Physical iPad field test pending. Check how it feels to reverse direction when taut and whether the disconnect button is easy to use.
+
+## BUILD 014 — Fire dynamics
+
+Experimental branch `experiment/fire-dynamics-014` starts at BUILD 013 (`9dba0f5`). First Fire now tracks flames, heat and smoke separately in three editable zones. Heat can spread between close zones with an unobstructed segment. Water acts on one visible zone at a time. Dispatch retains the final zone states in the incident report. Single-point mission data still runs with the original suppression and completion rules.
+
+Node regressions cover spread, walls, independent targeting, smoke, cooling, reignition and completion. Browser QA exercises the spray control with the incident fixture. Spread is limited to configured points and smoke is visual. Next field check on a physical iPad: play the residential incident from dispatch to closure and assess whether the remaining hot spots can be located with the touch HUD.

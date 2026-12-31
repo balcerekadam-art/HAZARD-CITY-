@@ -21,6 +21,15 @@
     "x": 1590,
     "y": 776,
     "initial": 60,
+    "zones": [
+      {"x": 1590, "y": 776, "initial": 60},
+      {"x": 1640, "y": 776, "initial": 35},
+      {"x": 1688, "y": 776, "initial": 0}
+    ],
+    "spreadRadius": 55,
+    "ignitionHeat": 40,
+    "heating": 4,
+    "cooling": 0.9,
     "capacity": 100,
     "flow": 8,
     "effect": 1.5,

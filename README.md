@@ -3,7 +3,7 @@ Emergency in Hazardovice!
 
 **RESPOND. RESCUE. REBUILD.**
 
-Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 013 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
+Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 014 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
 
 ## Play
 
@@ -84,3 +84,9 @@ Engineering handover and test command: [development status](docs/DEVELOPMENT_STA
 ## BUILD 013 — Hose routing
 
 Both lines bend around building footprints. Follow the percentage on the DISCONNECT button. At the limit, retrace your route or disconnect and return to the compartment to reconnect. The blue supply line releases if the truck drives beyond its routed reach. A wall also blocks the water jet. This is a simplified taut-line game model. It excludes slack, hose collisions with traffic or props and hydraulic simulation. See docs/DEVELOPMENT_STATUS.md for QA scope.
+
+## BUILD 014 — Fire dynamics (experimental)
+
+First Fire starts with two burning zones outside the residential block. Flames can heat a nearby third zone until it catches. Hold the existing spray button to target the nearest visible flame or hot spot within reach. Keep spraying a smoking hot spot after its flames disappear. Residual heat can restart the fire after two seconds. The call closes once every flame is out and every zone is below ignition heat.
+
+The panel counts flames and hot spots separately. Smoke fades as zones cool. Zone positions, starting intensity, spread distance and cooling strength are editable in `data/missions/first-fire.json`. These values are fictional gameplay settings.

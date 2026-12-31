@@ -1,4 +1,4 @@
-import {createFireVisual} from './fire-visual.js?v=013';
+import {createFireVisual} from './fire-visual.js?v=014';
 import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=010';
 import {nearCompartment} from '../engine/loadout.js?v=010';
 import {movingCarImpact} from '../engine/person-health.js?v=010';

@@ -88,8 +88,18 @@ async function run(){
     await move('ArrowRight',()=>window.hazardCity.snapshot().pedestrian.x>=1630);
     await tap('#inventory');
     await page.locator('.item-row').filter({hasText:'Fire hose'}).getByRole('button',{name:'TAKE'}).tap();
-    await tap('#close-loadout');await tap('#fire-action');
+    await tap('#close-loadout');
+    await page.waitForFunction(()=>document.querySelector('#fire-action').textContent==='CONNECT HOSE');
+    await tap('#fire-action');
     await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.fire.connected);
+    const spray=page.locator('#fire-action');
+    const box=await spray.boundingBox();
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.mouse.down();
+    try{
+      await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.fire.jet!==null);
+      assert.match(await page.locator('#fire-info').innerText(),/HOT SPOTS/);
+    }finally{await page.mouse.up();}
     await move('ArrowLeft',()=>window.hazardCity.snapshot().pedestrian.x<=1575);
     await move('ArrowUp',()=>window.hazardCity.snapshot().dispatch.fire.taut);
     const line=await page.evaluate(()=>window.hazardCity.snapshot().dispatch.fire.attack);

@@ -21,11 +21,11 @@ export function createFireVisual(scene){
   }
   let pointer=null;
   const release=()=>{pointer=null;scene.spray=false;};
+  button.onclick=()=>m.fire?.connect(scene.dispatchContext());
   button.onpointerdown=e=>{
     e.preventDefault();
     if(pointer!==null||!m.fire)return;
     const c=scene.dispatchContext();
-    if(m.fire.connect(c))return;
     if(m.fire.status(c)==='Hold to spray'){
       pointer=e.pointerId;button.setPointerCapture(pointer);scene.spray=true;
     }
@@ -53,17 +53,23 @@ export function createFireVisual(scene){
     if(hint!=='Hold to spray')release();
     button.textContent=hint.toUpperCase();
     button.disabled=hint!=='Connect hose'&&hint!=='Hold to spray';
-    const line='FIRE '+Math.ceil(s.intensity)+'% · WATER '+Math.ceil(100*s.water/f.capacity)+'%'+(s.supply?' · HYDRANT ON':'');
+    const flames=s.zones.filter(z=>z.intensity>0).length;
+    const hotSpots=s.zones.filter(z=>z.intensity===0&&z.heat>=f.ignitionHeat).length;
+    const line='FLAMES '+flames+' · HOT SPOTS '+hotSpots+' · WATER '+Math.ceil(100*s.water/f.capacity)+'%'+(s.supply?' · HYDRANT ON':'');
     if(info.textContent!==line)info.textContent=line;
 
-    const r=5+14*s.intensity/100;
-    for(let i=0;i<5;i++){
-      const a=i*1.257+s.time*.6,x=f.x+Math.cos(a)*r*.55,y=f.y+Math.sin(a)*r*.55;
-      g.fillStyle(0xed5423,.88).fillCircle(x,y,r*(.58+.14*Math.sin(s.time*9+i)));
-      g.fillStyle(0xffcd55,.95).fillCircle(x,y,r*.33);
-      const t=(s.time*.48+i/5)%1;
-      g.fillStyle(0x424442,.55*(1-t)).fillCircle(f.x+t*22,f.y-t*46,r*(.5+t));
+    for(const z of s.zones){
+      const r=5+14*z.intensity/100;
+      for(let i=0;i<5;i++){
+        const a=i*1.257+s.time*.6,x=z.x+Math.cos(a)*r*.55,y=z.y+Math.sin(a)*r*.55;
+        if(z.intensity>0){
+          g.fillStyle(0xed5423,.88).fillCircle(x,y,r*(.58+.14*Math.sin(s.time*9+i)));
+          g.fillStyle(0xffcd55,.95).fillCircle(x,y,r*.33);
+        }
+        const t=(s.time*.48+i/5)%1;
+        g.fillStyle(0x424442,z.smoke*.7*(1-t)).fillCircle(z.x+t*22,z.y-t*46,r*(.5+t));
+      }
     }
-    if(s.spraying&&p)g.lineStyle(4,0x93dfff,.9).lineBetween(p.x,p.y,f.x,f.y);
+    if(s.jet&&p)g.lineStyle(4,0x93dfff,.9).lineBetween(p.x,p.y,s.jet.x,s.jet.y);
   };
 }
