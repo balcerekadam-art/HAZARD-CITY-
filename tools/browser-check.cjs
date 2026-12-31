@@ -93,13 +93,14 @@ async function run(){
     await tap('#fire-action');
     await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.fire.connected);
     const spray=page.locator('#fire-action');
+    await page.waitForFunction(()=>document.querySelector('#fire-action').textContent==='HOLD TO SPRAY');
     const box=await spray.boundingBox();
     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
     await page.mouse.down();
     try{
       await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.fire.jet!==null);
       assert.match(await page.locator('#fire-info').innerText(),/HOT SPOTS/);
-    }finally{await page.mouse.up();}
+    }catch(error){console.error(await page.evaluate(()=>({p:window.hazardCity.snapshot().pedestrian,fire:window.hazardCity.snapshot().dispatch.fire,hint:document.querySelector('#fire-action').textContent})));throw error;}finally{await page.mouse.up();}
     await move('ArrowLeft',()=>window.hazardCity.snapshot().pedestrian.x<=1575);
     await move('ArrowUp',()=>window.hazardCity.snapshot().dispatch.fire.taut);
     const line=await page.evaluate(()=>window.hazardCity.snapshot().dispatch.fire.attack);

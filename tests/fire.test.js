@@ -84,3 +84,17 @@ test('a building blocks spread and auto-aim selects a reachable zone',()=>{
  assert.ok(after.zones[1].heat<before.zones[1].heat);
  assert.ok(after.zones[0].intensity>=before.zones[0].intensity);
 });
+test('published three-zone incident can be completed with its real building geometry',()=>{
+ const {m,c}=ready(true);
+ c.blocks=read('maps/the-heart').blocks;
+ c.spray=false;
+ c.person={x:1480,y:800};
+ assert.ok(m.fire.attach(c));
+ // Simulate delay to allow the third zone to ignite, then suppress all zones
+ // from a clear reachable position on the pavement.
+ for(let i=0;i<200;i++)m.step(.1,c);
+ c.person={x:1620,y:795};c.spray=true;
+ for(let i=0;i<2000&&m.fire;i++)m.step(.1,c);
+ assert.equal(m.snapshot().phase,'complete');
+ assert.ok(m.snapshot().report.fire.zones.every(z=>z.intensity===0&&z.heat<40));
+});

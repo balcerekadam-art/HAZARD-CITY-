@@ -60,6 +60,9 @@ export function createFireVisual(scene){
 
     for(const z of s.zones){
       const r=5+14*z.intensity/100;
+      if(z.intensity===0&&z.heat>=f.ignitionHeat){
+        g.lineStyle(2,0xf5a33e,.9).strokeCircle(z.x,z.y,10);
+      }
       for(let i=0;i<5;i++){
         const a=i*1.257+s.time*.6,x=z.x+Math.cos(a)*r*.55,y=z.y+Math.sin(a)*r*.55;
         if(z.intensity>0){
