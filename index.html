@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#191d20">
-  <title>HAZARD CITY — Fire Dynamics</title>
+  <title>HAZARD CITY — Rescue</title>
   <link rel="stylesheet" href="./style.css?v=013">
   <script defer src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
-  <script type="module" src="./engine/main.js?v=014"></script>
+  <script type="module" src="./engine/main.js?v=015"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 014 · FIRE DYNAMICS</small></div>
+    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 015 · RESCUE</small></div>
     <div class="location"><span class="live-dot"></span> <span id="location-name">THE HEART</span> <small id="location-detail">Hazardovice · Field test</small></div>
     <button id="reset" type="button" class="reset">↺ <span>Reset</span><kbd>R</kbd></button>
   </header>
@@ -68,6 +68,7 @@
       <div id="dispatch-card" class="equipment-overlay" hidden>
         <section class="equipment-card dispatch-card" role="dialog" aria-labelledby="dispatch-title">
           <small>INCIDENT CONTROL · FIELD TEST</small><h1 id="dispatch-title"></h1>
+          <label id="dispatch-picker">Incident <select id="dispatch-mission"></select></label>
           <strong id="dispatch-address"></strong><p id="dispatch-brief"></p><p id="dispatch-detail"></p>
           <button type="button" id="dispatch-action">ACCEPT CALL</button>
           <button type="button" id="dispatch-close">CLOSE (E)</button>

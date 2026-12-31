@@ -1,4 +1,4 @@
-import {createFireVisual} from './fire-visual.js?v=014';
+import {createFireVisual} from './fire-visual.js?v=015';
 import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=010';
 import {nearCompartment} from '../engine/loadout.js?v=010';
 import {movingCarImpact} from '../engine/person-health.js?v=010';
@@ -155,6 +155,7 @@ export class CityScene extends Phaser.Scene{
     this.dropVisual=this.add.graphics().setDepth(8);
     this.drawFire=createFireVisual(this);
     this.dispatchMarker=this.add.graphics().setDepth(3);
+    this.casualtyMarker=this.add.graphics().setDepth(13);
     this.dispatchLabel=this.add.text(0,0,'ARRIVAL AREA',{fontFamily:'Arial',fontSize:'12px',fontStyle:'bold',color:'#ffdc92',backgroundColor:'#36312a',padding:{x:5,y:3}}).setOrigin(.5).setDepth(4).setVisible(false);
     this.footVisual=createPedestrianVisual(this,this.footConfig);
     this.fitCamera = () => {
@@ -215,6 +216,8 @@ export class CityScene extends Phaser.Scene{
     const obstacles=[...this.obstacles,...this.traffic.collisionBodies];
     const notify=message=>{this.notice=message;this.noticeUntil=this.traffic.time+2.5;this.renderHud();};
     if(this.mode==='on-foot'){
+      if(this.shared.dispatch.interact(this.dispatchContext())){this.renderHud();return;}
+      if(this.shared.dispatch.carrying)return notify('Carry the casualty to the safe area');
       const entrance=nearestEntrance(this.pedestrian,this.map.entrances);
       if(entrance){this.enterInterior(entrance);this.renderHud();return;}
       if(this.v.destroyed)return notify('Vehicle disabled — reset to repair');
@@ -270,11 +273,14 @@ export class CityScene extends Phaser.Scene{
     }
     this.renderTruck();const composite=this.doorVisual(this.v,this.transition,this.doorAmount??0);this.footVisual.render(this.pedestrian,composite);
     drawDroppedItems(this.dropVisual,this.shared.loadout,"CITY");
-    if(this.shared.health.value<=0){this.shared.dispatch.fail("Firefighter incapacitated");this.loadoutUI.close();this.dispatchUI.close();this.controls.clear();}
-    if(this.v.destroyed){this.shared.dispatch.fail("Unit 01 disabled");this.dispatchUI.close();}
+    if(this.shared.health.value<=0){this.shared.dispatch.fail("Firefighter incapacitated");this.loadoutUI.close();this.controls.clear();}
+    if(this.v.destroyed){this.shared.dispatch.fail("Unit 01 disabled");}
     this.drawFire();
-    const target=this.shared.dispatch.target();
-    if(this.lastDispatchTarget!==target){this.lastDispatchTarget=target;this.dispatchMarker.clear();this.dispatchLabel.setVisible(!!target);if(target){this.dispatchMarker.fillStyle(0xffc15c,.14).fillCircle(target.x,target.y,target.radius).lineStyle(2,0xffcb70,.95).strokeCircle(target.x,target.y,target.radius);this.dispatchLabel.setPosition(target.x,target.y-target.radius-10);}}
+    const dispatch=this.shared.dispatch, target=dispatch.target();
+    this.casualtyMarker.clear();
+    const casualty=dispatch.carrying?this.pedestrian:target===dispatch.config?.rescue?.casualty?target:null;
+    if(casualty)this.casualtyMarker.fillStyle(0xdff6ff).fillCircle(casualty.x+5,casualty.y-8,5);
+    if(this.lastDispatchTarget!==target){this.lastDispatchTarget=target;this.dispatchMarker.clear();this.dispatchLabel.setVisible(!!target);if(target){this.dispatchMarker.fillStyle(0xffc15c,.14).fillCircle(target.x,target.y,target.radius).lineStyle(2,0xffcb70,.95).strokeCircle(target.x,target.y,target.radius);this.dispatchLabel.setText(target.label??'ARRIVAL AREA').setPosition(target.x,target.y-target.radius-10);}}
     this.trafficVisuals(this.traffic);
     this.beaconVisual(this.v,this.emergency.read().beacons,this.traffic.time);
     this.collisionVisual(this.v,this.impactFlash,this.lastImpactDamage,this.traffic.time);
@@ -296,7 +302,7 @@ export class CityScene extends Phaser.Scene{
     document.getElementById('inventory').disabled=!!busy;
     document.getElementById('inventory').firstChild.textContent=foot&&nearCompartment(this.pedestrian,this.v,this.config)?'COMPARTMENT ':'INVENTORY ';
     document.getElementById('interact').disabled=!!busy;
-    set('interact-label',this.transition?(this.transition.kind==='exit'?'EXITING…':'BOARDING…'):this.enteringInterior?'ENTERING…':entrance?'ENTER STATION':foot?'ENTER VEHICLE':'EXIT VEHICLE');
+    set('interact-label',this.transition?(this.transition.kind==='exit'?'EXITING…':'BOARDING…'):this.enteringInterior?'ENTERING…':foot?(this.shared.dispatch.rescueAction(this.dispatchContext())??(entrance?'ENTER STATION':'ENTER VEHICLE')):'EXIT VEHICLE');
     set('status',this.shared.health.flash>0?'Impact · −'+this.shared.health.lastDamage+'% health':this.transition?(this.transition.kind==='exit'?'Exiting the cab…':'Boarding the cab…'):this.enteringInterior?'Entering the station…':entrance?'Fire station · Entrance':this.notice&&this.traffic.time<this.noticeUntil?this.notice:foot?(this.v.destroyed?'Firefighter · Vehicle disabled':near?'Firefighter · Near Unit 01':'Firefighter · On foot'):this.v.destroyed?'Unit 01 · Out of service':
       this.recentCollision>0?(this.lastImpactDamage>0?'Impact · −'+this.lastImpactDamage+'% condition':'Obstacle — manoeuvre clear'):
       response?(nearby?'Traffic yielding':'Unit 01 · Emergency response'):

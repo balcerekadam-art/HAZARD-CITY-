@@ -1,13 +1,13 @@
-import {createDispatchUI} from './dispatch-ui.js?v=010';
+import {createDispatchUI} from './dispatch-ui.js?v=015';
 import {createLoadoutUI} from './loadout-ui.js?v=010';
 import {createInput} from './input.js?v=010';
 import {scaleMapVehicles} from './vehicle-scale.js?v=010';
-import {createGameState} from './game-state.js?v=014';
+import {createGameState} from './game-state.js?v=015';
 import {createEmergencyControls} from './emergency.js?v=010';
 const loading = document.getElementById('loading');
 try {
   if (!window.Phaser) throw new Error('Phaser could not be loaded. Check your connection and reload.');
-  const {CityScene} = await import('../scenes/city.js?v=014');
+  const {CityScene} = await import('../scenes/city.js?v=015');
   const response = await fetch(new URL('../data/maps/the-heart.json?v=010',import.meta.url));
   if (!response.ok) throw new Error('The neighbourhood map could not be loaded.');
   const map = scaleMapVehicles(await response.json());
@@ -17,8 +17,9 @@ try {
   if(traffic.map!==map.id)throw new Error('Traffic configuration does not match the map.');
   const {InteriorScene}=await import('../scenes/interior.js?v=010');
   const loadJSON=async path=>{const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw new Error('Missing game data: '+path);return r.json();};
-  const [station,vocabulary,loadoutConfig,missionConfig]=await Promise.all([loadJSON('../data/maps/station-01.json?v=010'),loadJSON('../data/education/station-vocab.json?v=010'),loadJSON('../data/equipment/loadout-01.json?v=010'),loadJSON('../data/missions/first-fire.json?v=014')]);
-  if(missionConfig.map!==map.id)throw new Error("Dispatch map mismatch.");
+  const [station,vocabulary,loadoutConfig,fireMission,rescueMission]=await Promise.all([loadJSON('../data/maps/station-01.json?v=010'),loadJSON('../data/education/station-vocab.json?v=010'),loadJSON('../data/equipment/loadout-01.json?v=010'),loadJSON('../data/missions/first-fire.json?v=014'),loadJSON('../data/missions/courtyard-rescue.json?v=015')]);
+  const missionConfig=[fireMission,rescueMission];
+  if(missionConfig.some(m=>m.map!==map.id))throw new Error("Dispatch map mismatch.");
   const shared=createGameState(loadoutConfig,missionConfig);const loadoutUI=createLoadoutUI(shared,vocabulary);let scene,interior;
   const input = createInput(()=>interior?.active?interior.resetTest():scene?.resetVehicle(),()=>{if(dispatchUI.active)dispatchUI.close();else if(loadoutUI.active)loadoutUI.close();else if(interior?.active)interior.toggleInteraction();else scene?.toggleInteraction();},()=>{if(dispatchUI.active)dispatchUI.close();else if(interior?.active)interior.toggleInventory();else scene?.toggleInventory();});
   const emergency=createEmergencyControls();

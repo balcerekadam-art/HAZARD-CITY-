@@ -1,14 +1,46 @@
 import {createFire} from './fire.js?v=014';
-// One editable fictional field-test incident. Engine rules are not operational procedures.
-export function createDispatch(config=null){
+// Session state for editable fictional incidents.
+export function createDispatch(definitions=null){
+  const missions=Array.isArray(definitions)?definitions:definitions?[definitions]:[];
+  let config=missions[0];
+  let rescue;
+  const within=({x,y},target)=>Math.hypot(x-target.x,y-target.y)<=target.radius;
+  function finish(c,details={}){
+    phase='complete';
+    report={elapsed,condition:Math.round(c.vehicle.health),health:Math.round(c.health),message:config.report,...details};
+  }
   let phase,elapsed,report,fire;
-  const active=()=>phase==='accepted'||phase==='responding'||phase==='onscene';
+  const active=()=>phase==='accepted'||phase==='responding'||phase==='onscene'||phase==='reporting';
   const missing=loadout=>config?config.required.filter(word=>!loadout.list('truck').some(i=>i.word===word)):[];
   const stopped=(v,limit)=>v&&Math.abs(v.speed)<=limit&&Math.hypot(v.driftX??0,v.driftY??0)<=limit;
   const api={
-    config,
+    missions,
+    get carrying(){return phase==='onscene'&&rescue==='carrying';},
+    get config(){return config;},
+    select(id){
+      if(phase!=='available')return false;
+      const selected=missions.find(m=>m.id===id);
+      if(!selected)return false;
+      config=selected;api.reset();return true;
+    },
+    rescueAction(c){
+      if(phase!=='onscene'||!rescue||c.driving||c.busy||!c.person||c.health<=0||c.vehicle?.destroyed)return null;
+      const target=rescue==='searching'?config.rescue.casualty:config.rescue.safe;
+      if(within(c.person,target))return rescue==='searching'?'PICK UP CASUALTY':'PLACE IN SAFE AREA';
+      return null;
+    },
+    interact(c){
+      if(!api.rescueAction(c))return false;
+      if(rescue==='searching')rescue='carrying';
+      else{rescue='safe';phase='reporting';}
+      return true;
+    },
+    submit(c){
+      if(phase!=='reporting'||c.health<=0||c.vehicle?.destroyed)return false;
+      finish(c,{rescued:1});return true;
+    },
     get fire(){return phase==='onscene'?fire:null;},
-    reset(){fire=null;phase=config?'available':'inactive';elapsed=0;report=null;},
+    reset(){fire=null;rescue=null;phase=config?'available':'inactive';elapsed=0;report=null;},
     accept(){if(phase!=='available')return false;phase='accepted';return true;},
     missing,
     canDeploy(c){return phase==='accepted'&&c.driving&&!c.busy&&c.health>0&&c.vehicle&&!c.vehicle.destroyed&&stopped(c.vehicle,2)&&missing(c.loadout).length===0;},
@@ -18,10 +50,10 @@ export function createDispatch(config=null){
       if(!active())return;
       if(c.health<=0||c.vehicle?.destroyed){api.fail(c.health<=0?'Firefighter incapacitated':'Unit 01 disabled');return;}
       if(phase==='onscene'){
+        if(!fire)return;
         const result=fire.step(dt,c);
         if(result==='complete'){
-          phase='complete';
-          report={elapsed,condition:Math.round(c.vehicle.health),health:Math.round(c.health),message:config.report,fire:fire.snapshot()};
+          finish(c,{fire:fire.snapshot()});
         }
         return;
       }
@@ -30,11 +62,12 @@ export function createDispatch(config=null){
       const v=c.vehicle,t=config.target;
       if(c.driving&&!c.busy&&stopped(v,config.stopSpeed)&&Math.hypot(v.x-t.x,v.y-t.y)<=t.radius&&missing(c.loadout).length===0){
         if(config.fire){phase='onscene';fire=createFire(config.fire);return;}
-        phase='complete';report={elapsed,condition:Math.round(v.health),health:Math.round(c.health),message:config.report};
+        if(config.rescue){phase='onscene';rescue='searching';return;}
+        finish(c);
       }
     },
-    target(){return active()&&!api.fire?config.target:null;},
-    snapshot(){return {phase,elapsed,...(api.fire?{fire:fire.snapshot()}:{}),report:report?{...report}:null};}
+    target(){return rescue&&phase==='onscene'?(rescue==='searching'?config.rescue.casualty:config.rescue.safe):['accepted','responding'].includes(phase)?config.target:null;},
+    snapshot(){return {phase,elapsed,...(missions.length>1?{missionId:config.id}:{}),...(rescue?{rescue}:{}),...(api.fire?{fire:fire.snapshot()}:{}),report:report?{...report}:null};}
   };
   api.reset();return api;
 }

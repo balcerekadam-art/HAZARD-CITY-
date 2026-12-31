@@ -54,6 +54,7 @@ async function run(){
     for(const [file,change] of [
       ['maps/the-heart',m=>Object.assign(m.spawn,{x:1650,y:823})],
       ['missions/first-fire',m=>{m.required=[];m.target.x=1650;m.fire.hydrant.x=1590;}],
+      ['missions/courtyard-rescue',m=>{m.target.x=1650;m.rescue.casualty.x=1620;Object.assign(m.rescue.safe,{x:1570,y:m.rescue.casualty.y});}],
       ['traffic/the-heart',m=>m.civilianVehicles=[]]
     ]){
       await page.route('**/data/'+file+'.json*',async route=>{
@@ -111,6 +112,25 @@ async function run(){
     console.log('PASS: compartment, corner, taut line, retracing and disconnection');
     await tap('#reset');
     await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.phase==='available'&&document.querySelector('#fire-panel').hidden);
+    await boot();
+    await tap('#dispatch-open');
+    await page.locator('#dispatch-mission').selectOption('courtyard-rescue');
+    await tap('#dispatch-action');
+    await tap('#dispatch-open');await tap('#dispatch-action');
+    await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.rescue==='searching');
+    await tap('#interact');await waitFoot();
+    await move('ArrowLeft',()=>window.hazardCity.snapshot().pedestrian.x<=1622);
+    await move('ArrowUp',()=>document.querySelector('#interact-label').textContent==='PICK UP CASUALTY');
+    await tap('#interact');
+    await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.rescue==='carrying');
+    await move('ArrowLeft',()=>document.querySelector('#interact-label').textContent==='PLACE IN SAFE AREA');
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.phase==='reporting');
+    await tap('#dispatch-open');await tap('#dispatch-action');
+    assert.match(await page.locator('#dispatch-brief').innerText(),/One casualty moved/);
+    await tap('#dispatch-action');
+    assert.equal(await page.locator('#dispatch-mission').inputValue(),'courtyard-rescue');
+    console.log('PASS: select rescue, respond, carry casualty, submit report and replay');
     assert.deepEqual(errors,[]);
     console.log('PASS: hydrant proximity, three touch layouts, attachment, reset');
   }finally{await browser.close();}

@@ -33,3 +33,9 @@ Experimental branch `experiment/fire-dynamics-014` starts at BUILD 013 (`9dba0f5
 Node regressions cover spread, walls, independent targeting, smoke, cooling, reignition and completion. Browser QA exercises the spray control with the incident fixture. Spread is limited to configured points and smoke is visual. Next field check on a physical iPad: play the residential incident from dispatch to closure and assess whether the remaining hot spots can be located with the touch HUD.
 
 Integration review: the Codex branch initially failed browser QA at the spray assertion. The test now waits for HOLD TO SPRAY before pressing, and logs state on failure. Hot but unlit sites have an amber ring. Added a completion regression using the published building footprints. No fuel-consumption or player smoke-injury simulation is claimed. Next priorities: modular mission selection and a simple casualty rescue as a second complete gameplay loop; defer cosmetic refinements.
+
+## BUILD 015 — Rescue and mission system
+
+Experimental branch `experiment/rescue-015` is based on main at `6e16593` (BUILD 014). Dispatch takes a list of JSON definitions, from which the player selects a call before accepting it. Definitions share the preparation and arrival flow. Fire missions continue through suppression. Rescue missions track searching, carrying, safe arrival and report submission. A new call reuses session equipment. The game records the current incident and latest report in memory.
+
+Browser QA uses controlled spawn, traffic and equipment fixtures. Rescue graphics use a Phaser circle and the existing world/minimap marker. Carrying does not adjust movement physics. Next field check is a full response from the station on a physical iPad, including loading the radio and using the touch interaction button.

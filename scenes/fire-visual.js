@@ -1,12 +1,12 @@
 export function createFireVisual(scene){
   const g=scene.add.graphics().setDepth(12),panel=document.getElementById('fire-panel');
   const button=document.getElementById('fire-action'),info=document.getElementById('fire-info');
-  const m=scene.shared.dispatch,f=m.config.fire;
-  const h=f.hydrant,supply=document.createElement('button');
+  const m=scene.shared.dispatch;
+  const supply=document.createElement('button');
   supply.id='supply';supply.textContent='CONNECT HYDRANT';supply.hidden=true;
   panel.append(supply);
   supply.onclick=()=>m.fire?.attach(scene.dispatchContext());
-  const label=scene.add.text(h.x,h.y-16,'HYDRANT',{fontFamily:'Arial',fontSize:'10px',backgroundColor:'#15558a',color:'#ffffff',padding:{x:4,y:2}}).setOrigin(.5).setDepth(9).setVisible(false);
+  const label=scene.add.text(0,0,'HYDRANT',{fontFamily:'Arial',fontSize:'10px',backgroundColor:'#15558a',color:'#ffffff',padding:{x:4,y:2}}).setOrigin(.5).setDepth(9).setVisible(false);
   const hoses=scene.add.graphics().setDepth(7);
   const detach=document.createElement('button');
   detach.id='detach-line';detach.hidden=true;panel.append(detach);
@@ -36,7 +36,8 @@ export function createFireVisual(scene){
   return ()=>{
     g.clear();hoses.clear();
     const fire=m.fire;
-    panel.hidden=!fire;label.setVisible(!!fire);
+    const f=m.config?.fire,h=f?.hydrant;
+    panel.hidden=!fire;label.setVisible(!!fire&&!!h);
     if(!fire){release();return;}
     const c=scene.dispatchContext(),s=fire.snapshot(),p=c.person;
     supply.hidden=!fire.canSupply(c);
@@ -48,7 +49,10 @@ export function createFireVisual(scene){
       if(detach.textContent!==caption)detach.textContent=caption;
       drawLine(s.attack,s.taut?0xff7850:0xe6be78);
     }
-    g.fillStyle(0x1666ba).fillCircle(h.x,h.y,8).lineStyle(2,0xffffff).strokeCircle(h.x,h.y,8);
+    if(h){
+      label.setPosition(h.x,h.y-16);
+      g.fillStyle(0x1666ba).fillCircle(h.x,h.y,8).lineStyle(2,0xffffff).strokeCircle(h.x,h.y,8);
+    }
     const hint=fire.status(c);
     if(hint!=='Hold to spray')release();
     button.textContent=hint.toUpperCase();

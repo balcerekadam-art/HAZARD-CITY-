@@ -3,7 +3,7 @@ Emergency in Hazardovice!
 
 **RESPOND. RESCUE. REBUILD.**
 
-Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 014 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
+Original browser-based emergency response adventure and English-language educational game, directed by Ada. Build 015 is an experimental living-city driving, pedestrian and fire-station sandbox in THE HEART, not a finished game or real operational training simulator.
 
 ## Play
 
@@ -90,3 +90,9 @@ Both lines bend around building footprints. Follow the percentage on the DISCONN
 First Fire starts with two burning zones outside the residential block. Flames can heat a nearby third zone until it catches. Hold the existing spray button to target the nearest visible flame or hot spot within reach. Keep spraying a smoking hot spot after its flames disappear. Residual heat can restart the fire after two seconds. The call closes once every flame is out and every zone is below ignition heat.
 
 The panel counts flames and hot spots separately. Smoke fades as zones cool. Zone positions, starting intensity, spread distance and cooling strength are editable in `data/missions/first-fire.json`. These values are fictional gameplay settings.
+
+## BUILD 015 — Rescue and mission selection
+
+Open DISPATCH while stopped. Select **First fire** or **Courtyard rescue**, then ACCEPT CALL. For Courtyard rescue, load the radio into Unit 01, board and select RESPOND. Drive to the amber arrival ring and stop. Exit the cab and follow the CASUALTY marker. Use E or the interaction button to pick up the casualty, then walk to the SAFE AREA and use the same control to put them down. Open DISPATCH and select SUBMIT REPORT. NEW CALL returns to mission selection. If Unit 01 is disabled or the firefighter is incapacitated, open DISPATCH for the failure report and use Reset to restore the crew and vehicle.
+
+Mission locations, equipment requirements and report text are editable in `data/missions/first-fire.json` and `data/missions/courtyard-rescue.json`. These rescue mechanics are fictional gameplay.

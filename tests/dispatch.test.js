@@ -20,3 +20,49 @@ test('arrival requires stopped truck in target and firefighter driving, with equ
 test('incapacitation or disabled vehicle fails active calls; reset restores call',()=>{for(const reason of ['person','vehicle']){const {m,c,state}=setup();m.accept();if(reason==='person')c.health=0;else c.vehicle.destroyed=true;m.step(1,c);assert.equal(m.snapshot().phase,'failed');state.reset();assert.equal(m.snapshot().phase,'available');assert.equal(m.target(),null);}});
 test('new call preserves loadout when dispatch alone is reset',()=>{const {m,c,load}=setup();load();m.accept();m.deploy(c);m.reset();assert.equal(c.loadout.progress(),4);assert.equal(m.snapshot().phase,'available');});
 test('editable target is in map and reachable by a truck from road',()=>{assert.equal(cfg.map,map.id);assert.ok(cfg.required.every(w=>loadoutCfg.items.some(i=>i.word===w)));const t=cfg.target;assert.ok(!collides({x:t.x,y:t.y,angle:0},map.vehicle,map.world,obstacleList(map)));assert.ok(map.roads.some(r=>t.x>=r.x&&t.x<=r.x+r.w&&t.y+t.radius>=r.y&&t.y<=r.y+r.h));});
+
+const rescue=json('missions/courtyard-rescue.json');
+function rescueCall(){
+  const {c}=setup();
+  const m=createGameState(loadoutCfg,[cfg,rescue]).dispatch;
+  assert.ok(m.select(rescue.id));
+  assert.ok(m.accept());
+  assert.equal(m.select(cfg.id),false);
+  assert.equal(m.deploy(c),false);
+  const radio=loadoutCfg.items.find(i=>i.word==='radio');
+  c.loadout.transfer(radio.id,'station','truck');
+  assert.ok(m.deploy(c));
+  m.step(1,c);
+  assert.equal(m.snapshot().phase,'responding');
+  Object.assign(c.vehicle,rescue.target);
+  m.step(1,c);
+  assert.equal(m.snapshot().rescue,'searching');
+  assert.equal(m.interact(c),false);
+  c.driving=false;
+  c.person={...rescue.rescue.casualty};
+  assert.ok(m.interact(c));
+  return {m,c};
+}
+test('rescue requires pickup, safe area and report submission, then can be replayed',()=>{
+  const {m,c}=rescueCall();
+  assert.equal(m.target(),rescue.rescue.safe);
+  assert.equal(m.submit(c),false);
+  assert.equal(m.interact(c),false);
+  c.person={...rescue.rescue.safe};
+  assert.ok(m.interact(c));
+  assert.equal(m.snapshot().phase,'reporting');
+  assert.ok(m.submit(c));
+  assert.equal(m.snapshot().report.rescued,1);
+  assert.equal(m.snapshot().report.message,rescue.report);
+  m.reset();
+  assert.equal(m.snapshot().rescue,undefined);
+  assert.ok(m.accept());
+  assert.equal(m.config.id,rescue.id);
+});
+test('incapacitation fails a rescue even while carrying the casualty',()=>{
+  const {m,c}=rescueCall();
+  c.health=0;m.step(1,c);
+  assert.equal(m.snapshot().phase,'failed');
+  assert.equal(m.target(),null);
+  assert.equal(m.interact(c),false);
+});
