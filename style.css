@@ -118,3 +118,10 @@ body[data-location="interior"] #fire-panel{display:none}
 #career-panel::backdrop{background:#101618b3}
 #career-panel button,#career-panel input{min-height:44px}
 #career-file{display:block;max-width:100%}
+
+#station-open{display:none}
+body[data-location="interior"] #station-open{display:block}
+#station-panel{margin:auto;max-height:90dvh;color:#f5e4bd}
+#station-panel::backdrop{background:#101618b3}
+#station-panel select{min-height:44px}
+#station-catalogue>div{border-top:1px solid #676051;padding:7px 0}

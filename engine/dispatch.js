@@ -1,6 +1,6 @@
-import {createFire} from './fire.js?v=014';
+import {createFire} from './fire.js?v=018';
 // Session state for editable fictional incidents.
-export function createDispatch(definitions=null,onResult=null){
+export function createDispatch(definitions=null,onResult=null,tuneFire=fire=>fire){
   const missions=Array.isArray(definitions)?definitions:definitions?[definitions]:[];
   let config=missions[0];
   let rescue,attempt;
@@ -62,7 +62,7 @@ export function createDispatch(definitions=null,onResult=null){
       elapsed+=Math.max(0,dt);
       const v=c.vehicle,t=config.target;
       if(c.driving&&!c.busy&&stopped(v,config.stopSpeed)&&Math.hypot(v.x-t.x,v.y-t.y)<=t.radius&&missing(c.loadout).length===0){
-        if(config.fire){phase='onscene';fire=createFire(config.fire);return;}
+        if(config.fire){phase='onscene';fire=createFire(tuneFire(config.fire));return;}
         if(config.rescue){phase='onscene';rescue='searching';return;}
         finish(c);
       }

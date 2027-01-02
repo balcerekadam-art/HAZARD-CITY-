@@ -20,7 +20,7 @@ test('reward ledger persists, deduplicates attempts and derives levels and stati
   assert.equal(loaded.record('one',mission,'complete'),false);
   assert.deepEqual(loaded.snapshot(),career.snapshot());
   assert.deepEqual({...loaded.snapshot(),history:undefined},
-    {name:'Ada',xp:100,pln:350,level:2,completed:1,failed:1,history:undefined});
+    {name:'Ada',xp:100,pln:350,earnedPLN:350,spentPLN:0,expenses:[],level:2,completed:1,failed:1,history:undefined});
 });
 
 test('export and import round-trip, invalid data preserves active and stored profiles',()=>{
@@ -28,7 +28,7 @@ test('export and import round-trip, invalid data preserves active and stored pro
   other.rename('Ada');other.record('one',mission,'complete');
   assert.ok(career.importJSON(other.exportJSON()));
   assert.deepEqual(career.snapshot(),other.snapshot());
-  for(const invalid of ['{','null','{"version":2}',other.exportJSON().replace('"xp": 100','"xp": -3')]){
+  for(const invalid of ['{','null','{"version":3}',other.exportJSON().replace('"xp": 100','"xp": -3')]){
     assert.equal(career.importJSON(invalid),false);
     assert.deepEqual(career.snapshot(),other.snapshot());
   }
@@ -60,4 +60,35 @@ test('unavailable storage preserves in-memory rewards and reports save failure',
   assert.equal(career.newCareer(),false);
   assert.equal(career.snapshot().completed,1);
   assert.match(career.message,/unavailable/);
+});
+
+const shop=JSON.parse(readFileSync(new URL('../data/career/station-shop.json',import.meta.url)));
+test('legacy saves migrate and HQ purchases respect ownership, capacity and funds',()=>{
+  const storage=store(),career=createCareer(config,storage,shop);
+  storage.setItem(careerKey,JSON.stringify({version:1,name:'Ada',history:[{
+    id:'legacy',mission:mission.id,title:mission.title,date:'2027-01-01',outcome:'complete',xp:100,pln:10500
+  }]}));
+  assert.ok(career.load());
+  assert.equal(JSON.parse(career.exportJSON()).version,2);
+  assert.equal(career.station().capacity,1);
+  assert.equal(career.purchase('reserve'),false);
+  assert.equal(career.purchase('service'),false);
+  assert.equal(career.selectVehicle('Unit 02'),false);
+  for(const item of ['tank','hose','pump','garage','reserve','service']){
+    assert.ok(career.purchase(item,{needsService:true}),item);
+  }
+  assert.equal(career.purchase('garage'),false);
+  assert.equal(career.purchase('unknown'),false);
+  assert.equal(career.purchase('service',{needsService:true}),false);
+  assert.ok(career.selectVehicle('Unit 02'));
+  assert.equal(career.snapshot().pln, 150);
+  assert.equal(career.snapshot().history[0].pln,10500);
+  assert.equal(career.snapshot().expenses.length,6);
+  const loaded=createCareer(config,storage,shop);
+  assert.ok(loaded.load());
+  assert.deepEqual(loaded.station(),career.station());
+  const invalid=JSON.parse(career.exportJSON());
+  invalid.expenses.push(invalid.expenses[0]);
+  assert.equal(loaded.importJSON(JSON.stringify(invalid)),false);
+  assert.deepEqual(loaded.snapshot(),career.snapshot());
 });

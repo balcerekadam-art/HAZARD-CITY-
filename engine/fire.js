@@ -43,6 +43,7 @@ export function createFire(f){
     return 'Hold to spray';
   }
   return {
+    capacity:f.capacity,
     status,canSupply,disconnect,
     canMove(c){
       if(!connected)return true;

@@ -112,3 +112,20 @@ Drive east from **The Heart** to **The Villainov** and **The Bottom**. Across th
 DISPATCH offers seven incidents. The new calls are Estate Rescue, Housing Yard Fire, Workshop Fire, Farmyard Rescue and Quayside Rescue. The equipment requirements appear before departure.
 
 Keep the original neighbourhood in `data/maps/the-heart.json` and edit the expansion in `data/maps/hazardovice.json`. Its shared layout defines roads, junctions, route corners, parking and arrival points. Each district specifies its grid cell, buildings, surfaces, trees and incident in local coordinates. The map builder translates them into world coordinates. Career rewards are keyed by mission ID in `data/career/progression.json`.
+
+## BUILD 018 — Fire Service HQ
+
+Enter Fire Station 01 on foot and open **FIRE SERVICE HQ**. The station belongs to your career from the start. Park the engine near the station entrance to service it or select another engine. Unit 02 reuses the existing fire engine artwork and has independent condition during the session.
+
+| Purchase | Price | Effect |
+| --- | ---: | --- |
+| Vehicle servicing | 250 PLN | Restores a damaged engine to full condition. Repeatable after further damage. |
+| Water tank upgrade | 800 PLN | Carries 50% more water. |
+| Extended hose | 600 PLN | Adds 60 world pixels to the attack line. |
+| Improved pump | 1,200 PLN | Delivers water 50% faster, increasing suppression and cooling per second. |
+| Garage expansion | 2,500 PLN | Adds a second bay. |
+| Reserve fire engine | 5,000 PLN | Adds Unit 02 after the garage expansion. |
+
+Edit the catalogue in `data/career/station-shop.json`. All equipment figures and prices are fictional gameplay settings. The tank, hose and pump upgrades apply to either vehicle when a fire call reaches the scene. The shared loadout continues to use the existing inventory.
+
+Career JSON version 2 records station expenses separately from incident rewards. Version 1 saves from BUILDs 016 and 017 load with their original progress and an empty station expense ledger. Export and import still work. Reset repairs the field-test vehicle and keeps the garage, upgrades and selected unit. The active unit follows a loaded profile when you reset the vehicle or open HQ with the engine parked nearby.

@@ -174,6 +174,38 @@ async function run(){
     assert.match(await page.locator('#dispatch-title').innerText(),/Estate rescue/);
     await tap('#dispatch-close');
     console.log('PASS: drive across district seam and select an expansion mission');
+    await page.unroute('**/data/maps/the-heart.json*');
+    await page.evaluate(()=>{
+      localStorage.setItem('hazard-city-career-v1',JSON.stringify({version:1,name:'Ada',history:[{
+        id:'hq-fixture',mission:'first-fire',title:'First fire',outcome:'complete',
+        date:'2027-01-01T00:00:00Z',xp:500,pln:9000
+      }]}));
+    });
+    await boot();
+    assert.ok(!await page.locator('#station-open').isVisible());
+    await tap('#interact');await waitFoot();
+    await move('ArrowUp',()=>document.querySelector('#interact-label').textContent==='ENTER STATION');
+    await tap('#interact');
+    await page.waitForFunction(()=>window.hazardCity.snapshot().interior?.id==='station-01');
+    await tap('#station-open');
+    assert.ok(await page.locator('#station-buy-reserve').isDisabled());
+    await tap('#station-buy-garage');
+    await tap('#station-buy-reserve');
+    await tap('#station-buy-tank');
+    assert.ok(await page.locator('#station-buy-tank').isDisabled());
+    assert.ok(await page.locator('#station-buy-pump').isDisabled());
+    await page.locator('#station-vehicle').selectOption('Unit 02');
+    assert.match(await page.locator('#station-garage').innerText(),/2 \/ 2 bays · Unit 02/);
+    await tap('#station-close');
+    await tap('#reset');
+    await page.waitForFunction(()=>!window.hazardCity.snapshot().interior);
+    await boot();
+    const hq=await page.evaluate(()=>window.hazardCity.snapshot());
+    assert.equal(hq.unit,'Unit 02');
+    assert.equal(hq.career.pln,700);
+    assert.equal(hq.career.spentPLN,8300);
+    assert.equal(hq.career.history[0].pln,9000);
+    console.log('PASS: station access, migration, purchases, garage, vehicle selection and reload');
     assert.deepEqual(errors,[]);
     console.log('PASS: hydrant proximity, three touch layouts, attachment, reset');
   }finally{await browser.close();}
