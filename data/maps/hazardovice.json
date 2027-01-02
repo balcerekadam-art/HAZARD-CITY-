@@ -1,0 +1,873 @@
+{
+  "layout": {
+    "roads": [
+      {
+        "x": 0,
+        "y": 420,
+        "w": 2200,
+        "h": 146
+      },
+      {
+        "x": 0,
+        "y": 850,
+        "w": 2200,
+        "h": 146
+      },
+      {
+        "x": 0,
+        "y": 1300,
+        "w": 2200,
+        "h": 146
+      },
+      {
+        "x": 300,
+        "y": 0,
+        "w": 146,
+        "h": 1600
+      },
+      {
+        "x": 1050,
+        "y": 0,
+        "w": 146,
+        "h": 1600
+      },
+      {
+        "x": 1800,
+        "y": 0,
+        "w": 146,
+        "h": 1600
+      }
+    ],
+    "junctions": [
+      {
+        "id": "nw",
+        "x": 373,
+        "y": 493,
+        "halfSize": 73,
+        "kind": "uncontrolled"
+      },
+      {
+        "id": "ne",
+        "x": 1873,
+        "y": 493,
+        "halfSize": 73,
+        "kind": "uncontrolled"
+      },
+      {
+        "id": "se",
+        "x": 1873,
+        "y": 923,
+        "halfSize": 73,
+        "kind": "uncontrolled"
+      },
+      {
+        "id": "sw",
+        "x": 373,
+        "y": 923,
+        "halfSize": 73,
+        "kind": "uncontrolled"
+      }
+    ],
+    "routes": [
+      {
+        "id": "loop",
+        "corners": [
+          "nw",
+          "ne",
+          "se",
+          "sw"
+        ]
+      }
+    ],
+    "parking": {
+      "x": 740,
+      "y": 745,
+      "w": 250,
+      "h": 105
+    },
+    "target": {
+      "x": 850,
+      "y": 923,
+      "radius": 56
+    }
+  },
+  "districts": [
+    {
+      "id": "villainov",
+      "name": "THE VILLAINOV",
+      "col": 1,
+      "row": 0,
+      "colour": "#677851",
+      "blocks": [
+        {
+          "x": 65,
+          "y": 105,
+          "w": 145,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 65,
+          "y": 610,
+          "w": 145,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 65,
+          "y": 1050,
+          "w": 145,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 505,
+          "y": 105,
+          "w": 200,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 505,
+          "y": 610,
+          "w": 200,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 505,
+          "y": 1050,
+          "w": 200,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 1210,
+          "y": 105,
+          "w": 200,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 1210,
+          "y": 610,
+          "w": 200,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 1210,
+          "y": 1050,
+          "w": 200,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 1980,
+          "y": 105,
+          "w": 145,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 1980,
+          "y": 610,
+          "w": 145,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 1980,
+          "y": 1050,
+          "w": 145,
+          "h": 136,
+          "kind": "villa"
+        },
+        {
+          "x": 810,
+          "y": 1090,
+          "w": 120,
+          "h": 108,
+          "kind": "villa"
+        },
+        {
+          "x": 1540,
+          "y": 1090,
+          "w": 120,
+          "h": 108,
+          "kind": "villa"
+        }
+      ],
+      "surfaces": [
+        {
+          "x": 530,
+          "y": 245,
+          "w": 275,
+          "h": 133,
+          "kind": "park"
+        },
+        {
+          "x": 1240,
+          "y": 245,
+          "w": 275,
+          "h": 133,
+          "kind": "park"
+        }
+      ],
+      "trees": [
+        [
+          568,
+          310
+        ],
+        [
+          625,
+          310
+        ],
+        [
+          692,
+          310
+        ],
+        [
+          750,
+          310
+        ],
+        [
+          1278,
+          310
+        ],
+        [
+          1335,
+          310
+        ],
+        [
+          1402,
+          310
+        ],
+        [
+          1460,
+          310
+        ]
+      ],
+      "mission": {
+        "id": "villainov-call",
+        "title": "Estate rescue",
+        "address": "THE VILLAINOV",
+        "required": [
+          "radio"
+        ],
+        "briefing": "Load the radio and respond. Carry the casualty to the marked safe area.",
+        "stopSpeed": 8,
+        "report": "Unit 01 to Control. Casualty at the safe area. Rescue complete.",
+        "rescue": {
+          "casualty": {
+            "x": 850,
+            "y": 810,
+            "radius": 20,
+            "label": "CASUALTY"
+          },
+          "safe": {
+            "x": 945,
+            "y": 800,
+            "radius": 26,
+            "label": "SAFE AREA"
+          }
+        }
+      }
+    },
+    {
+      "id": "bottom",
+      "name": "THE BOTTOM",
+      "col": 2,
+      "row": 0,
+      "colour": "#636d56",
+      "blocks": [
+        {
+          "x": 65,
+          "y": 105,
+          "w": 145,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 65,
+          "y": 610,
+          "w": 145,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 65,
+          "y": 1050,
+          "w": 145,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 505,
+          "y": 105,
+          "w": 200,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 505,
+          "y": 610,
+          "w": 200,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 505,
+          "y": 1050,
+          "w": 200,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 1210,
+          "y": 105,
+          "w": 200,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 1210,
+          "y": 610,
+          "w": 200,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 1210,
+          "y": 1050,
+          "w": 200,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 1980,
+          "y": 105,
+          "w": 145,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 1980,
+          "y": 610,
+          "w": 145,
+          "h": 136,
+          "kind": "flats"
+        },
+        {
+          "x": 1980,
+          "y": 1050,
+          "w": 145,
+          "h": 136,
+          "kind": "flats"
+        }
+      ],
+      "surfaces": [
+        {
+          "x": 530,
+          "y": 245,
+          "w": 275,
+          "h": 133,
+          "kind": "park"
+        },
+        {
+          "x": 1240,
+          "y": 245,
+          "w": 275,
+          "h": 133,
+          "kind": "park"
+        }
+      ],
+      "trees": [
+        [
+          568,
+          310
+        ],
+        [
+          625,
+          310
+        ],
+        [
+          692,
+          310
+        ],
+        [
+          750,
+          310
+        ],
+        [
+          1278,
+          310
+        ],
+        [
+          1335,
+          310
+        ],
+        [
+          1402,
+          310
+        ],
+        [
+          1460,
+          310
+        ]
+      ],
+      "mission": {
+        "id": "bottom-call",
+        "title": "Housing yard fire",
+        "address": "THE BOTTOM",
+        "required": [
+          "hose"
+        ],
+        "briefing": "Load the hose and respond. Connect the hose and extinguish the fire.",
+        "stopSpeed": 8,
+        "report": "Unit 01 to Control. Fire extinguished. Incident closed.",
+        "fire": {
+          "x": 850,
+          "y": 810,
+          "initial": 48,
+          "capacity": 100,
+          "flow": 8,
+          "effect": 1.5,
+          "growth": 0.6,
+          "lineLength": 165,
+          "range": 80
+        }
+      }
+    },
+    {
+      "id": "ironworks",
+      "name": "THE IRONWORKS",
+      "col": 0,
+      "row": 1,
+      "colour": "#686d62",
+      "blocks": [
+        {
+          "x": 65,
+          "y": 105,
+          "w": 145,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 65,
+          "y": 610,
+          "w": 145,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 65,
+          "y": 1050,
+          "w": 145,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 505,
+          "y": 105,
+          "w": 315,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 505,
+          "y": 610,
+          "w": 315,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 505,
+          "y": 1050,
+          "w": 315,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 1210,
+          "y": 105,
+          "w": 315,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 1210,
+          "y": 610,
+          "w": 315,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 1210,
+          "y": 1050,
+          "w": 315,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 1980,
+          "y": 105,
+          "w": 145,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 1980,
+          "y": 610,
+          "w": 145,
+          "h": 176,
+          "kind": "factory"
+        },
+        {
+          "x": 1980,
+          "y": 1050,
+          "w": 145,
+          "h": 176,
+          "kind": "factory"
+        }
+      ],
+      "surfaces": [
+        {
+          "x": 530,
+          "y": 245,
+          "w": 275,
+          "h": 133,
+          "kind": "yard"
+        },
+        {
+          "x": 1240,
+          "y": 245,
+          "w": 275,
+          "h": 133,
+          "kind": "yard"
+        }
+      ],
+      "trees": [],
+      "mission": {
+        "id": "ironworks-call",
+        "title": "Workshop fire",
+        "address": "THE IRONWORKS",
+        "required": [
+          "hose"
+        ],
+        "briefing": "Load the hose and respond. Connect the hose and extinguish the fire.",
+        "stopSpeed": 8,
+        "report": "Unit 01 to Control. Fire extinguished. Incident closed.",
+        "fire": {
+          "x": 850,
+          "y": 810,
+          "initial": 48,
+          "capacity": 100,
+          "flow": 8,
+          "effect": 1.5,
+          "growth": 0.6,
+          "lineLength": 165,
+          "range": 80
+        }
+      }
+    },
+    {
+      "id": "pig",
+      "name": "THE PIG DISTRICT",
+      "col": 1,
+      "row": 1,
+      "colour": "#778254",
+      "blocks": [
+        {
+          "x": 65,
+          "y": 105,
+          "w": 145,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 65,
+          "y": 610,
+          "w": 145,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 65,
+          "y": 1050,
+          "w": 145,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 505,
+          "y": 105,
+          "w": 315,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 505,
+          "y": 610,
+          "w": 315,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 505,
+          "y": 1050,
+          "w": 315,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 1210,
+          "y": 105,
+          "w": 315,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 1210,
+          "y": 610,
+          "w": 315,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 1210,
+          "y": 1050,
+          "w": 315,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 1980,
+          "y": 105,
+          "w": 145,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 1980,
+          "y": 610,
+          "w": 145,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 1980,
+          "y": 1050,
+          "w": 145,
+          "h": 176,
+          "kind": "barn"
+        },
+        {
+          "x": 805,
+          "y": 1100,
+          "w": 150,
+          "h": 88,
+          "kind": "barn"
+        }
+      ],
+      "surfaces": [
+        {
+          "x": 530,
+          "y": 245,
+          "w": 275,
+          "h": 133,
+          "kind": "field"
+        },
+        {
+          "x": 1240,
+          "y": 245,
+          "w": 275,
+          "h": 133,
+          "kind": "field"
+        },
+        {
+          "x": 480,
+          "y": 1480,
+          "w": 535,
+          "h": 90,
+          "kind": "field"
+        }
+      ],
+      "trees": [],
+      "mission": {
+        "id": "pig-call",
+        "title": "Farmyard rescue",
+        "address": "THE PIG DISTRICT",
+        "required": [
+          "radio"
+        ],
+        "briefing": "Load the radio and respond. Carry the casualty to the marked safe area.",
+        "stopSpeed": 8,
+        "report": "Unit 01 to Control. Casualty at the safe area. Rescue complete.",
+        "rescue": {
+          "casualty": {
+            "x": 850,
+            "y": 810,
+            "radius": 20,
+            "label": "CASUALTY"
+          },
+          "safe": {
+            "x": 945,
+            "y": 800,
+            "radius": 26,
+            "label": "SAFE AREA"
+          }
+        }
+      }
+    },
+    {
+      "id": "leak",
+      "name": "THE LEAK",
+      "col": 2,
+      "row": 1,
+      "colour": "#666f64",
+      "blocks": [
+        {
+          "x": 65,
+          "y": 105,
+          "w": 145,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 65,
+          "y": 610,
+          "w": 145,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 65,
+          "y": 1050,
+          "w": 145,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 505,
+          "y": 105,
+          "w": 315,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 505,
+          "y": 610,
+          "w": 315,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 505,
+          "y": 1050,
+          "w": 315,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 1210,
+          "y": 105,
+          "w": 315,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 1210,
+          "y": 610,
+          "w": 315,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 1210,
+          "y": 1050,
+          "w": 315,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 1980,
+          "y": 105,
+          "w": 145,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 1980,
+          "y": 610,
+          "w": 145,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 1980,
+          "y": 1050,
+          "w": 145,
+          "h": 176,
+          "kind": "warehouse"
+        },
+        {
+          "x": 0,
+          "y": 1490,
+          "w": 2200,
+          "h": 110,
+          "kind": "water"
+        }
+      ],
+      "surfaces": [
+        {
+          "x": 530,
+          "y": 245,
+          "w": 275,
+          "h": 133,
+          "kind": "yard"
+        },
+        {
+          "x": 1240,
+          "y": 245,
+          "w": 275,
+          "h": 133,
+          "kind": "yard"
+        },
+        {
+          "x": 0,
+          "y": 1450,
+          "w": 2200,
+          "h": 40,
+          "kind": "yard"
+        }
+      ],
+      "trees": [],
+      "mission": {
+        "id": "leak-call",
+        "title": "Quayside rescue",
+        "address": "THE LEAK",
+        "required": [
+          "radio"
+        ],
+        "briefing": "Load the radio and respond. Carry the casualty to the marked safe area.",
+        "stopSpeed": 8,
+        "report": "Unit 01 to Control. Casualty at the safe area. Rescue complete.",
+        "rescue": {
+          "casualty": {
+            "x": 850,
+            "y": 810,
+            "radius": 20,
+            "label": "CASUALTY"
+          },
+          "safe": {
+            "x": 945,
+            "y": 800,
+            "radius": 26,
+            "label": "SAFE AREA"
+          }
+        }
+      }
+    }
+  ]
+}

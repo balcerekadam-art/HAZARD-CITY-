@@ -1,3 +1,5 @@
+import {districtAt} from '../engine/city-map.js?v=017';
+import {drawDistrict} from './district-visuals.js?v=017';
 import {createFireVisual} from './fire-visual.js?v=015';
 import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=010';
 import {nearCompartment} from '../engine/loadout.js?v=010';
@@ -11,7 +13,7 @@ import {nearestEntrance} from '../engine/game-state.js?v=010';
 import {damageSprite} from '../engine/damage.js?v=010';
 import {drawTexturedGround,drawRoof} from './environment.js?v=010';
 import {createPedestrianVisual} from './pedestrian-visuals.js?v=010';
-import {createMinimap} from '../engine/minimap.js?v=010';
+import {createMinimap} from '../engine/minimap.js?v=017';
 import {drawRoadSurfaces,drawComplexMarkings,nearComplexJunction} from './road-visuals.js?v=010';
 import {createTrafficVisuals,createBeaconVisual,createImpactVisual,fitVehicleSprite} from './traffic-visuals.js?v=010';
 
@@ -138,7 +140,9 @@ export class CityScene extends Phaser.Scene{
     this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;
     this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);
     if(collides(this.v,this.config,this.map.world,this.obstacles))throw new Error('Vehicle spawn overlaps an obstacle.');
-    drawMap(this,this.map);makeTruck(this,this.config);
+    drawMap(this,this.map.base??this.map);
+    for(const district of this.map.districts?.slice(1)??[])drawDistrict(this,district);
+    makeTruck(this,this.config);
     this.trafficVisuals=createTrafficVisuals(this,this.traffic);
     this.beaconVisual=createBeaconVisual(this,this.config);
     this.collisionVisual=createImpactVisual(this,this.config);
@@ -179,6 +183,7 @@ export class CityScene extends Phaser.Scene{
   }
   switchMode(mode){
     this.mode=mode;document.body.dataset.mode=mode;document.body.dataset.location='city';this.controls.clear();
+    this.district=null;
     document.getElementById('location-name').textContent='THE HEART';document.getElementById('location-detail').textContent='Hazardovice · Field test';
     this.emergency.setDisabled(mode==='on-foot'||this.v.destroyed);
     this.footVisual.render(this.pedestrian);
@@ -289,6 +294,8 @@ export class CityScene extends Phaser.Scene{
   }
   renderHud(){
     const set=(id,value)=>{const el=document.getElementById(id);if(el.textContent!==String(value))el.textContent=String(value);};
+    const district=districtAt(this.map.districts??[],this.pedestrian??this.v);
+    if(this.district!==district){this.district=district;set('location-name',district?.name??'THE HEART');}
     set('speed',Math.round(Math.abs(this.pedestrian?(this.pedestrian.moving?(this.pedestrian.moveSpeed??this.footConfig.speed):0):this.v.speed)/this.map.world.pixelsPerMetre*3.6));
     set('gear',this.pedestrian?(this.pedestrian.running?'SPRINT':this.pedestrian.brisk?'BRISK':'WALK'):this.v.destroyed?'—':this.v.speed>1?'D':this.v.speed< -1?'R':'N');
     const emergency=this.emergency.read();

@@ -158,6 +158,22 @@ async function run(){
     assert.match(await page.locator('#career-stats').innerText(),/Level 2 · 100 XP · 350 PLN/);
     await tap('#career-close');
     console.log('PASS: career rewards, reset, reload, export, confirmation and import');
+    await page.route('**/data/maps/the-heart.json*',async route=>{
+      const json=JSON.parse(fs.readFileSync('data/maps/the-heart.json'));
+      Object.assign(json.spawn,{x:2160,y:923,angle:0});
+      await route.fulfill({json});
+    });
+    await boot();
+    assert.equal(await page.locator('#location-name').innerText(),'THE HEART');
+    await move('ArrowUp',()=>document.querySelector('#location-name').textContent==='THE VILLAINOV');
+    assert.ok(await page.evaluate(()=>window.hazardCity.snapshot().x>=2200));
+    await move('Space',()=>Math.abs(window.hazardCity.snapshot().speed)<=2);
+    await tap('#dispatch-open');
+    assert.equal(await page.locator('#dispatch-mission option').count(),7);
+    await page.locator('#dispatch-mission').selectOption('villainov-call');
+    assert.match(await page.locator('#dispatch-title').innerText(),/Estate rescue/);
+    await tap('#dispatch-close');
+    console.log('PASS: drive across district seam and select an expansion mission');
     assert.deepEqual(errors,[]);
     console.log('PASS: hydrant proximity, three touch layouts, attachment, reset');
   }finally{await browser.close();}

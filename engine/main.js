@@ -1,3 +1,4 @@
+import {buildCity} from './city-map.js?v=017';
 import {createCareer} from './career.js?v=016';
 import {createCareerUI} from './career-ui.js?v=016';
 import {createDispatchUI} from './dispatch-ui.js?v=015';
@@ -9,18 +10,19 @@ import {createEmergencyControls} from './emergency.js?v=010';
 const loading = document.getElementById('loading');
 try {
   if (!window.Phaser) throw new Error('Phaser could not be loaded. Check your connection and reload.');
-  const {CityScene} = await import('../scenes/city.js?v=015');
+  const {CityScene} = await import('../scenes/city.js?v=017');
   const response = await fetch(new URL('../data/maps/the-heart.json?v=010',import.meta.url));
   if (!response.ok) throw new Error('The neighbourhood map could not be loaded.');
-  const map = scaleMapVehicles(await response.json());
+  const base = scaleMapVehicles(await response.json());
   const trafficResponse=await fetch(new URL('../data/traffic/the-heart.json?v=010',import.meta.url));
   if(!trafficResponse.ok)throw new Error('Traffic data could not be loaded.');
-  const traffic=await trafficResponse.json();
-  if(traffic.map!==map.id)throw new Error('Traffic configuration does not match the map.');
+  const baseTraffic=await trafficResponse.json();
+  if(baseTraffic.map!==base.id)throw new Error('Traffic configuration does not match the map.');
   const {InteriorScene}=await import('../scenes/interior.js?v=010');
   const loadJSON=async path=>{const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw new Error('Missing game data: '+path);return r.json();};
-  const [station,vocabulary,loadoutConfig,fireMission,rescueMission,progression]=await Promise.all([loadJSON('../data/maps/station-01.json?v=010'),loadJSON('../data/education/station-vocab.json?v=010'),loadJSON('../data/equipment/loadout-01.json?v=010'),loadJSON('../data/missions/first-fire.json?v=014'),loadJSON('../data/missions/courtyard-rescue.json?v=015'),loadJSON('../data/career/progression.json?v=016')]);
-  const missionConfig=[fireMission,rescueMission];
+  const [station,vocabulary,loadoutConfig,fireMission,rescueMission,progression,expansion]=await Promise.all([loadJSON('../data/maps/station-01.json?v=010'),loadJSON('../data/education/station-vocab.json?v=010'),loadJSON('../data/equipment/loadout-01.json?v=010'),loadJSON('../data/missions/first-fire.json?v=014'),loadJSON('../data/missions/courtyard-rescue.json?v=015'),loadJSON('../data/career/progression.json?v=017'),loadJSON('../data/maps/hazardovice.json?v=017')]);
+  const {map,traffic,missions}=buildCity(base,baseTraffic,expansion);
+  const missionConfig=[fireMission,rescueMission,...missions];
   if(missionConfig.some(m=>m.map!==map.id))throw new Error("Dispatch map mismatch.");
   const career=createCareer(progression,{
     getItem:key=>window.localStorage.getItem(key),
