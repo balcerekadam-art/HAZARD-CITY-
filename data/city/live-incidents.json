@@ -1,0 +1,41 @@
+{
+  "intervalSeconds": [22, 42],
+  "arrivalY": 923,
+  "arrivalRadius": 50,
+  "sceneY": 820,
+  "sites": [
+    {"district":"heart","name":"Residential forecourt","x":1490},
+    {"district":"heart","name":"Market approach","x":830},
+    {"district":"villainov","name":"Villa forecourt","x":810},
+    {"district":"villainov","name":"Estate parking","x":885},
+    {"district":"bottom","name":"Housing court","x":810},
+    {"district":"bottom","name":"South car park","x":885},
+    {"district":"ironworks","name":"Workshop approach","x":810},
+    {"district":"ironworks","name":"Factory forecourt","x":885},
+    {"district":"pig","name":"Farm lane","x":810},
+    {"district":"pig","name":"Barn approach","x":885},
+    {"district":"leak","name":"Harbour approach","x":810},
+    {"district":"leak","name":"Warehouse forecourt","x":885}
+  ],
+  "templates": [
+    {
+      "id":"fire","title":"Outdoor fire","required":["hose"],
+      "briefing":"Control reports an outdoor fire. Bring the hose and extinguish the flames.",
+      "report":"Control acknowledges. Fire extinguished.",
+      "fire":{"capacity":100,"flow":8,"effect":1.5,"growth":0.65,"lineLength":165,"range":80}
+    },
+    {
+      "id":"rescue","title":"Casualty assistance","required":["radio"],
+      "briefing":"Control reports a casualty. Take them to the marked safe area and submit your report.",
+      "report":"Control acknowledges. Casualty brought to the safe area.",
+      "rescue":{"pickupRadius":20,"safeRadius":24}
+    }
+  ],
+  "difficulty": [
+    {"id":"minor","name":"Minor","weight":5,"fireIntensity":32,"carryDistance":48,"responseLimit":550,"reward":{"xp":90,"pln":300}},
+    {"id":"moderate","name":"Moderate","weight":3,"fireIntensity":50,"carryDistance":73,"responseLimit":400,"reward":{"xp":130,"pln":450}},
+    {"id":"major","name":"Major","weight":2,"fireIntensity":68,"carryDistance":100,"responseLimit":280,"reward":{"xp":180,"pln":650}}
+  ],
+  "pedestrians":{"perDistrict":3,"spacing":28,"speed":23},
+  "extraCarsPerDistrictRoute":1
+}

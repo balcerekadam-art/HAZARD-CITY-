@@ -129,3 +129,11 @@ Enter Fire Station 01 on foot and open **FIRE SERVICE HQ**. The station belongs 
 Edit the catalogue in `data/career/station-shop.json`. All equipment figures and prices are fictional gameplay settings. The tank, hose and pump upgrades apply to either vehicle when a fire call reaches the scene. The shared loadout continues to use the existing inventory.
 
 Career JSON version 2 records station expenses separately from incident rewards. Version 1 saves from BUILDs 016 and 017 load with their original progress and an empty station expense ledger. Export and import still work. Reset repairs the field-test vehicle and keeps the garage, upgrades and selected unit. The active unit follows a loaded profile when you reset the vehicle or open HQ with the engine parked nearby.
+
+## BUILD 019 — Living City
+
+While the city is active and you are available, DISPATCH periodically shows **Incoming call**. Open dispatch and select **Review incoming call** to see the location, difficulty, response time limit and reward. Accept or decline the offer. The seven original calls are still available under **Training incident**. Only one call can be active. A live call's response clock starts when you select RESPOND.
+
+Minor, Moderate and Major calls vary in fire intensity, carrying distance, response time and reward. Locations come from predefined clear sites in all six districts. Edit the timing, templates, site list, difficulty and rewards in `data/city/live-incidents.json`. Ambient walkers are decorative and use short, checked paths.
+
+Open **Career → Vocabulary journal**. Visit districts, inspect equipment and complete fire or rescue calls to discover terms. Each entry has a Polish translation, British English definition and example sentence. Entries are defined in `data/education/journal.json` and discovered terms are included in exported career saves. The examples describe terminology and fictional situations.

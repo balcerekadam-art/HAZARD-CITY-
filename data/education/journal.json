@@ -1,0 +1,277 @@
+{
+  "language": "en-GB",
+  "entries": [
+    {
+      "id": "locker",
+      "source": "inspect:locker",
+      "term": "locker",
+      "polish": "szafka",
+      "definition": "A small cupboard for personal belongings.",
+      "example": "My coat is in the locker."
+    },
+    {
+      "id": "uniform",
+      "source": "inspect:locker",
+      "term": "uniform",
+      "polish": "mundur",
+      "definition": "Clothing that identifies members of an organisation.",
+      "example": "The firefighter wears a navy uniform."
+    },
+    {
+      "id": "fire-hose",
+      "source": "inspect:hose",
+      "term": "fire hose",
+      "polish": "wąż pożarniczy",
+      "definition": "A flexible tube designed to carry water for firefighting.",
+      "example": "The fire hose is stored in the compartment."
+    },
+    {
+      "id": "coupling",
+      "source": "inspect:hose",
+      "term": "coupling",
+      "polish": "łącznik",
+      "definition": "A fitting that joins two parts together.",
+      "example": "The coupling is made of metal."
+    },
+    {
+      "id": "breathing-apparatus",
+      "source": "inspect:scba",
+      "term": "breathing apparatus",
+      "polish": "aparat oddechowy",
+      "definition": "Equipment that provides air for a person to breathe.",
+      "example": "The breathing apparatus is on display at the station."
+    },
+    {
+      "id": "cylinder",
+      "source": "inspect:scba",
+      "term": "cylinder",
+      "polish": "butla",
+      "definition": "A round container that can hold compressed gas.",
+      "example": "The cylinder has a yellow label."
+    },
+    {
+      "id": "fire-extinguisher",
+      "source": "inspect:extinguisher",
+      "term": "fire extinguisher",
+      "polish": "gaśnica",
+      "definition": "A portable device containing a substance used to put out a fire.",
+      "example": "A fire extinguisher is mounted beside the door."
+    },
+    {
+      "id": "label",
+      "source": "inspect:extinguisher",
+      "term": "label",
+      "polish": "etykieta",
+      "definition": "A piece of material carrying information about an object.",
+      "example": "The label is easy to read."
+    },
+    {
+      "id": "radio",
+      "source": "inspect:radio",
+      "term": "radio",
+      "polish": "radiotelefon",
+      "definition": "A device that sends or receives messages using radio waves.",
+      "example": "A message came through on the radio."
+    },
+    {
+      "id": "call-sign",
+      "source": "inspect:radio",
+      "term": "call sign",
+      "polish": "znak wywoławczy",
+      "definition": "A name or code used to identify a person or unit on the radio.",
+      "example": "Unit 01 is the crew's call sign."
+    },
+    {
+      "id": "fire-station",
+      "source": "district:heart",
+      "term": "fire station",
+      "polish": "remiza strażacka",
+      "definition": "A building where firefighters and their vehicles are based.",
+      "example": "The fire station is near the market."
+    },
+    {
+      "id": "pavement",
+      "source": "district:heart",
+      "term": "pavement",
+      "polish": "chodnik",
+      "definition": "A paved path beside a road for people on foot.",
+      "example": "Shoppers walked along the pavement."
+    },
+    {
+      "id": "residential-estate",
+      "source": "district:villainov",
+      "term": "residential estate",
+      "polish": "osiedle mieszkaniowe",
+      "definition": "An area of housing developed together.",
+      "example": "The residential estate has a small park."
+    },
+    {
+      "id": "driveway",
+      "source": "district:villainov",
+      "term": "driveway",
+      "polish": "podjazd",
+      "definition": "A short private road leading from a street to a building.",
+      "example": "A car was parked on the driveway."
+    },
+    {
+      "id": "block-of-flats",
+      "source": "district:bottom",
+      "term": "block of flats",
+      "polish": "blok mieszkalny",
+      "definition": "A building containing several separate homes.",
+      "example": "The block of flats overlooks the courtyard."
+    },
+    {
+      "id": "courtyard",
+      "source": "district:bottom",
+      "term": "courtyard",
+      "polish": "dziedziniec",
+      "definition": "An open area partly or completely surrounded by buildings.",
+      "example": "Neighbours met in the courtyard."
+    },
+    {
+      "id": "workshop",
+      "source": "district:ironworks",
+      "term": "workshop",
+      "polish": "warsztat",
+      "definition": "A room or building where things are made or repaired.",
+      "example": "The workshop is next to the factory."
+    },
+    {
+      "id": "factory",
+      "source": "district:ironworks",
+      "term": "factory",
+      "polish": "fabryka",
+      "definition": "A building where goods are made, often using machinery.",
+      "example": "The factory occupies most of the street."
+    },
+    {
+      "id": "farmyard",
+      "source": "district:pig",
+      "term": "farmyard",
+      "polish": "podwórze gospodarskie",
+      "definition": "An open area surrounded by or next to farm buildings.",
+      "example": "The farmyard is visible from the lane."
+    },
+    {
+      "id": "barn",
+      "source": "district:pig",
+      "term": "barn",
+      "polish": "stodoła",
+      "definition": "A farm building used to store crops or house animals.",
+      "example": "The barn has a red roof."
+    },
+    {
+      "id": "harbour",
+      "source": "district:leak",
+      "term": "harbour",
+      "polish": "port",
+      "definition": "A sheltered place where boats can moor.",
+      "example": "Several boats are in the harbour."
+    },
+    {
+      "id": "quay",
+      "source": "district:leak",
+      "term": "quay",
+      "polish": "nabrzeże",
+      "definition": "A platform beside water where boats can be loaded or unloaded.",
+      "example": "The warehouse stands behind the quay."
+    },
+    {
+      "id": "warehouse",
+      "source": "district:leak",
+      "term": "warehouse",
+      "polish": "magazyn",
+      "definition": "A large building used to store goods.",
+      "example": "The warehouse has two loading bays."
+    },
+    {
+      "id": "flame",
+      "source": "mission:fire",
+      "term": "flame",
+      "polish": "płomień",
+      "definition": "The visible, burning part of a fire.",
+      "example": "A small flame was visible above the bin."
+    },
+    {
+      "id": "smoke",
+      "source": "mission:fire",
+      "term": "smoke",
+      "polish": "dym",
+      "definition": "Airborne gases and small particles produced by burning.",
+      "example": "Grey smoke rose above the yard."
+    },
+    {
+      "id": "hydrant",
+      "source": "mission:fire",
+      "term": "hydrant",
+      "polish": "hydrant",
+      "definition": "A fitting that gives access to a water supply.",
+      "example": "A blue hydrant is marked on the game map."
+    },
+    {
+      "id": "water-tank",
+      "source": "mission:fire",
+      "term": "water tank",
+      "polish": "zbiornik na wodę",
+      "definition": "A container used to store water.",
+      "example": "The engine has a larger water tank."
+    },
+    {
+      "id": "hose-line",
+      "source": "mission:fire",
+      "term": "hose line",
+      "polish": "linia wężowa",
+      "definition": "A length of hose, or several joined hoses, used to carry water.",
+      "example": "The hose line curves around the corner in the game."
+    },
+    {
+      "id": "casualty",
+      "source": "mission:rescue",
+      "term": "casualty",
+      "polish": "osoba poszkodowana",
+      "definition": "A person injured or otherwise harmed in an incident.",
+      "example": "The game shows a marker for the casualty."
+    },
+    {
+      "id": "safe-area",
+      "source": "mission:rescue",
+      "term": "safe area",
+      "polish": "strefa bezpieczna",
+      "definition": "A place identified as being away from a particular danger.",
+      "example": "The safe area is marked on the map."
+    },
+    {
+      "id": "rescue",
+      "source": "mission:rescue",
+      "term": "rescue",
+      "polish": "akcja ratunkowa",
+      "definition": "An effort to bring someone out of danger.",
+      "example": "The rescue ended before sunset."
+    },
+    {
+      "id": "incident-report",
+      "source": "mission:rescue",
+      "term": "incident report",
+      "polish": "raport ze zdarzenia",
+      "definition": "A written or spoken account of what happened during an incident.",
+      "example": "The incident report records the arrival time."
+    },
+    {
+      "id": "extinguish",
+      "source": "mission:fire",
+      "term": "extinguish",
+      "polish": "ugasić",
+      "definition": "To make a fire stop burning.",
+      "example": "The crew managed to extinguish the fire in the game."
+    },
+    {
+      "id": "arrival",
+      "source": "mission:rescue",
+      "term": "arrival",
+      "polish": "przybycie",
+      "definition": "The act or time of reaching a place.",
+      "example": "Control recorded the engine's arrival."
+    }
+  ]
+}
