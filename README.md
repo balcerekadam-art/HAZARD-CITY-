@@ -137,3 +137,7 @@ While the city is active and you are available, DISPATCH periodically shows **In
 Minor, Moderate and Major calls vary in fire intensity, carrying distance, response time and reward. Locations come from predefined clear sites in all six districts. Edit the timing, templates, site list, difficulty and rewards in `data/city/live-incidents.json`. Ambient walkers are decorative and use short, checked paths.
 
 Open **Career → Vocabulary journal**. Visit districts, inspect equipment and complete fire or rescue calls to discover terms. Each entry has a Polish translation, British English definition and example sentence. Entries are defined in `data/education/journal.json` and discovered terms are included in exported career saves. The examples describe terminology and fictional situations.
+
+## ALPHA 0.1.0 / BUILD 020
+
+The first patrol starts from the Alpha menu. Choose **How to play** for the short walkthrough, or follow the [player guide](docs/PLAYER_GUIDE.md) for a complete rescue. The [release notes](docs/ALPHA-0.1.0.md) record verification and the physical iPad checklist. See [credits and licensing](assets/CREDITS-AND-LICENSING.md) for artwork provenance and third-party notices.

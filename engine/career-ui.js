@@ -25,7 +25,10 @@ export function createCareerUI(career,canOpen,clear){
   panel.addEventListener('close',clear);
   name.onchange=()=>{career.rename(name.value);render();};
   element('career-save').onclick=()=>{if(career.rename(name.value))career.save();render();};
-  element('career-load').onclick=()=>{career.load();render();};
+  element('career-load').onclick=()=>{
+    if(window.confirm('Load the local save? Unsaved changes in this session will be replaced.'))career.load();
+    render();
+  };
   element('career-close').onclick=()=>panel.close();
   element('career-new').onclick=()=>{
     if(window.confirm('Start a new career? This replaces your current career and local save.')){
@@ -42,7 +45,7 @@ export function createCareerUI(career,canOpen,clear){
     const selected=file.files[0];
     file.value='';
     if(!selected)return;
-    try{career.importJSON(await selected.text());render();}
+    try{career.importJSON(await selected.text(),()=>window.confirm('Replace the current career with this backup?'));render();}
     catch{element('career-status').textContent='Could not read the file. Current progress kept.';}
   };
 }

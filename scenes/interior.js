@@ -1,4 +1,4 @@
-import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=010';
+import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=020';
 import {stepPedestrian,footConfig} from '../engine/pedestrian.js?v=010';
 import {nearbyFixture} from '../engine/game-state.js?v=010';
 import {createPedestrianVisual} from './pedestrian-visuals.js?v=010';

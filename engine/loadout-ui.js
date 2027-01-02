@@ -36,10 +36,14 @@ export function createLoadoutUI(shared,vocabulary){
 }
 export function renderLoadoutHUD(shared){
   const h=shared.health,v=Math.round(h.value);
-  document.getElementById('person-fill').style.width=v+'%';
-  document.getElementById('person-value').textContent=v+'%';
-  document.getElementById('person-meter').setAttribute('aria-valuenow',v);
-  document.getElementById('person-fill').style.background=v<=30?'#f06a54':v<=70?'#e6b353':'#76c68e';
+  const meter=document.getElementById('person-meter');
+  if(meter.getAttribute('aria-valuenow')!==String(v)){
+    const fill=document.getElementById('person-fill');
+    fill.style.width=v+'%';
+    fill.style.background=v<=30?'#f06a54':v<=70?'#e6b353':'#76c68e';
+    document.getElementById('person-value').textContent=v+'%';
+    meter.setAttribute('aria-valuenow',String(v));
+  }
   document.getElementById('injury-flash').hidden=h.flash<=0;
   document.getElementById('person-down').hidden=v>0;
   const l=shared.loadout, done=l.progress()===l.config.required.length;

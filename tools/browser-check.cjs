@@ -1,5 +1,5 @@
 // Run from the repository root. Browser fixtures only affect intercepted requests.
-const {chromium}=require('playwright-core');
+const {chromium,webkit}=require('playwright-core');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{
 });
 async function run(){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',args:['--disable-dev-shm-usage']});
+  const browser=process.env.QA_WEBKIT?await webkit.launch():await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',args:['--disable-dev-shm-usage']});
   try{
     const page=await browser.newPage({viewport:{width:1180,height:820},hasTouch:true});
     page.setDefaultTimeout(15000);
@@ -23,9 +23,14 @@ async function run(){
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
     page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))errors.push(r.url())});
     await page.route('https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js',route=>route.fulfill({path:require.resolve('phaser/dist/phaser.min.js'),contentType:'text/javascript'}));
-    const boot=async()=>{
+    const boot=async(menuOnly=false)=>{
       await page.goto('http://127.0.0.1:'+server.address().port+'/');
       await page.waitForFunction(()=>window.hazardCity?.snapshot().ready);
+      await page.locator('#alpha-menu').waitFor();
+      if(menuOnly)return;
+      await page.locator('#alpha-continue').tap();
+      if(await page.locator('#alpha-guide').isVisible())await page.locator('#alpha-guide-back').tap();
+      await page.locator('#alpha-menu').waitFor({state:'hidden'});
     };
     const tap=id=>page.locator(id).tap();
     const pace='[data-control="run"]';
@@ -34,7 +39,26 @@ async function run(){
       await page.keyboard.down(key);
       try{await page.waitForFunction(condition);}finally{await page.keyboard.up(key);}
     }
-    await boot();
+    await boot(true);
+    for(const [width,height] of [[390,844],[844,390]]){
+      await page.setViewportSize({width,height});
+      await tap('#alpha-how');
+      assert.match(await page.locator('#alpha-lesson-title').innerText(),/Drive and walk/);
+      await tap('#alpha-next');
+      assert.match(await page.locator('#alpha-lesson-title').innerText(),/Prepare at the station/);
+      await tap('#alpha-guide-back');
+    }
+    await tap('#alpha-show-credits');
+    assert.match(await page.locator('#alpha-credits').innerText(),/Graphics Studio/);
+    await tap('#alpha-credits-back');
+    page.once('dialog',dialog=>dialog.dismiss());
+    await tap('#alpha-new');
+    assert.ok(await page.locator('#alpha-options').isVisible());
+    await page.locator('#alpha-import-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{')});
+    await page.waitForFunction(()=>document.querySelector('#alpha-status').textContent.includes('Invalid'));
+    await page.setViewportSize({width:1180,height:820});
+    await tap('#alpha-continue');await tap('#alpha-guide-back');
+    console.log('PASS: alpha menu, tutorial, credits, invalid import and touch layouts');
     await tap('#dispatch-open');await tap('#dispatch-action');await tap('#dispatch-open');
     assert.ok(await page.locator('#dispatch-action').isDisabled());
     await tap('#dispatch-close');await tap('#interact');await waitFoot();
@@ -102,6 +126,11 @@ async function run(){
       await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.fire.jet!==null);
       assert.match(await page.locator('#fire-info').innerText(),/HOT SPOTS/);
     }catch(error){console.error(await page.evaluate(()=>({p:window.hazardCity.snapshot().pedestrian,fire:window.hazardCity.snapshot().dispatch.fire,hint:document.querySelector('#fire-action').textContent})));throw error;}finally{await page.mouse.up();}
+    await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.fire.jet===null);
+    await spray.focus();
+    await page.keyboard.down('Enter');
+    try{await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.fire.jet!==null);}
+    finally{await page.keyboard.up('Enter');}
     await move('ArrowLeft',()=>window.hazardCity.snapshot().pedestrian.x<=1575);
     await move('ArrowUp',()=>window.hazardCity.snapshot().dispatch.fire.taut);
     const line=await page.evaluate(()=>window.hazardCity.snapshot().dispatch.fire.attack);
@@ -152,8 +181,10 @@ async function run(){
     const importFile=page.locator('#career-file');
     await importFile.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{')});
     await page.waitForFunction(()=>document.querySelector('#career-status').textContent.includes('Invalid'));
+    page.once('dialog',dialog=>dialog.accept());
     await importFile.setInputFiles({name:'career.json',mimeType:'application/json',buffer:exported});
     await page.waitForFunction(()=>document.querySelector('#career-name').value==='Ada');
+    page.once('dialog',dialog=>dialog.accept());
     await tap('#career-load');
     assert.match(await page.locator('#career-stats').innerText(),/Level 2 · 100 XP · 350 PLN/);
     await tap('#career-close');

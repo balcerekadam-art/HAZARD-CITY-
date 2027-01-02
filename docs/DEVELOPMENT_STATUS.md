@@ -63,3 +63,9 @@ The existing storage key reads both save versions. Version 1 is converted in mem
 Based on BUILD 018 main at `d4defff`. The dispatcher offers one live incident at a time from 12 predefined locations across six districts. The builder checks arrival clearance, walking routes and attack line reach. All three difficulties and both templates are available in each district. The seven training calls retain their original definitions and rewards.
 
 The live scheduler runs while the city scene is active and dispatch is available. Walkers are kinematic decorations drawn in one camera-culled graphics layer. Five additional civilians share the district loops. Save version 3 adds discovered vocabulary IDs. Versions 1 and 2 load with existing rewards, expenses and vehicle selection intact. Exports include progress in the journal. Next field check is live dispatch, readability of the journal and busy district performance on physical iPad Safari.
+
+## ALPHA 0.1.0 / BUILD 020
+
+Integration candidate based on BUILD 019 main at `28204e0`. The start menu pauses city simulation until patrol begins. It provides the five-step walkthrough, career entry and confirmed replacement from a backup. The dispatch HUD reads the phase and elapsed time directly while closed. Health and vehicle labels update only when their values change, and the empty rescue marker is no longer cleared every frame.
+
+Node 24.22.3 verification passed across 19 test files. Chromium 156 passed the automated browser suite, including the opening menu at 390 × 844 and 844 × 390, three established gameplay touch layouts and keyboard hold-to-spray. Playwright WebKit 26.0 on Debian passed the same headless suite with touch emulation. See [release notes and field checklist](ALPHA-0.1.0.md) for the scope of the fixtures and next physical iPad test.

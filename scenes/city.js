@@ -1,8 +1,8 @@
 import {createAmbientPedestrians} from './ambient-pedestrians.js?v=019';
 import {districtAt} from '../engine/city-map.js?v=017';
 import {drawDistrict} from './district-visuals.js?v=017';
-import {createFireVisual} from './fire-visual.js?v=018';
-import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=010';
+import {createFireVisual} from './fire-visual.js?v=020';
+import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=020';
 import {nearCompartment} from '../engine/loadout.js?v=010';
 import {movingCarImpact} from '../engine/person-health.js?v=010';
 import {makeVehicle,stepVehicle,obstacleList,collides} from '../engine/vehicle.js?v=010';
@@ -253,7 +253,7 @@ export class CityScene extends Phaser.Scene{
     this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);
   }
   update(_time,delta){
-    if(!this.ready)return;
+    if(!this.ready||this.entryPaused)return;
     const dt=Math.min(delta/1000,.1);
     this.accumulator+=dt;
     this.incoming?.tick(dt,this.shared.dispatch.available);
@@ -289,8 +289,9 @@ export class CityScene extends Phaser.Scene{
     this.drawFire();
     this.drawAmbient(this.traffic.time);
     const dispatch=this.shared.dispatch, target=dispatch.target();
-    this.casualtyMarker.clear();
     const casualty=dispatch.carrying?this.pedestrian:target===dispatch.config?.rescue?.casualty?target:null;
+    if(casualty||this.hadCasualty)this.casualtyMarker.clear();
+    this.hadCasualty=!!casualty;
     if(casualty)this.casualtyMarker.fillStyle(0xdff6ff).fillCircle(casualty.x+5,casualty.y-8,5);
     if(this.lastDispatchTarget!==target){this.lastDispatchTarget=target;this.dispatchMarker.clear();this.dispatchLabel.setVisible(!!target);if(target){this.dispatchMarker.fillStyle(0xffc15c,.14).fillCircle(target.x,target.y,target.radius).lineStyle(2,0xffcb70,.95).strokeCircle(target.x,target.y,target.radius);this.dispatchLabel.setText(target.label??'ARRIVAL AREA').setPosition(target.x,target.y-target.radius-10);}}
     this.trafficVisuals(this.traffic);
@@ -302,7 +303,7 @@ export class CityScene extends Phaser.Scene{
   renderHud(){
     const set=(id,value)=>{const el=document.getElementById(id);if(el.textContent!==String(value))el.textContent=String(value);};
     const district=districtAt(this.map.districts??[],this.pedestrian??this.v);
-    if(this.district!==district){this.district=district;set('location-name',district?.name??'THE HEART');if(district)this.shared.journal?.discover('district:'+district.id);}
+    if(this.district!==district){this.district=district;set('location-name',district?.name??'THE HEART');if(district&&!this.entryPaused)this.shared.journal?.discover('district:'+district.id);}
     set('speed',Math.round(Math.abs(this.pedestrian?(this.pedestrian.moving?(this.pedestrian.moveSpeed??this.footConfig.speed):0):this.v.speed)/this.map.world.pixelsPerMetre*3.6));
     set('gear',this.pedestrian?(this.pedestrian.running?'SPRINT':this.pedestrian.brisk?'BRISK':'WALK'):this.v.destroyed?'—':this.v.speed>1?'D':this.v.speed< -1?'R':'N');
     const emergency=this.emergency.read();
@@ -327,7 +328,8 @@ export class CityScene extends Phaser.Scene{
       document.getElementById('condition-fill').style.width=health+'%';
     }
     set('condition-value',health+'%');
-    if(this.stationUnit)document.getElementById('condition-meter').setAttribute('aria-label',this.stationUnit()+' condition');
+    const unitLabel=this.stationUnit?.()+' condition';
+    if(this.stationUnit&&meter.getAttribute('aria-label')!==unitLabel)meter.setAttribute('aria-label',unitLabel);
     const panel=meter.parentElement;
     panel.classList.toggle('damaged',health<=75&&health>30);
     panel.classList.toggle('critical',health<=30);

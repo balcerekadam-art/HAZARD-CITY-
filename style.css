@@ -131,3 +131,12 @@ body[data-location="interior"] #station-open{display:block}
 #journal-panel::backdrop{background:#101618b3}
 #journal-panel dt{font-weight:bold;margin-top:12px}
 #journal-panel dd{margin-left:0}
+
+#alpha-menu{margin:auto;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);color:#f5e4bd}
+#alpha-menu::backdrop{background:#101618e6}
+#alpha-menu h2{font-size:18px}
+#alpha-menu button{touch-action:manipulation}
+@media(max-width:480px){
+  body[data-location="interior"] .topbar{gap:5px}
+  body[data-location="interior"] .location{display:none}
+}

@@ -61,8 +61,8 @@ test('BUILD 016 saves retain prior rewards and accept rewards in new districts',
   assert.equal(career.snapshot().history[0].pln,450);
 });
 
-test('every expansion incident can be completed with published coordinates',()=>{
-  for(const mission of missions){
+test('all seven training incidents can be completed with published coordinates',()=>{
+  for(const mission of [json('missions/first-fire'),json('missions/courtyard-rescue'),...missions]){
     const dispatch=createDispatch(mission);
     const c={driving:true,health:100,dimensions:map.vehicle,blocks:map.blocks,
       vehicle:{...mission.target,angle:0,speed:0,driftX:0,driftY:0,health:100},
@@ -80,9 +80,13 @@ test('every expansion incident can be completed with published coordinates',()=>
     }else{
       c.person={x:c.vehicle.x,y:c.vehicle.y-22};
       assert.ok(dispatch.fire.connect(c));
-      c.person={x:c.vehicle.x,y:c.vehicle.y-58};
+      if(mission.fire.hydrant){
+        c.person=mission.fire.hydrant;
+        assert.ok(dispatch.fire.attach(c));
+        c.person={x:1620,y:795};
+      }else c.person={x:c.vehicle.x,y:c.vehicle.y-58};
       c.spray=true;
-      for(let i=0;i<1200&&dispatch.fire;i++)dispatch.step(1/120,c);
+      for(let i=0;i<7200&&dispatch.fire;i++)dispatch.step(1/120,c);
     }
     assert.equal(dispatch.snapshot().phase,'complete',mission.id);
   }

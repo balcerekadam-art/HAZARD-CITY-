@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#191d20">
-  <title>HAZARD CITY — Living City</title>
-  <link rel="stylesheet" href="./style.css?v=019">
+  <title>HAZARD CITY — Alpha 0.1.0</title>
+  <link rel="stylesheet" href="./style.css?v=020">
   <script defer src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
-  <script type="module" src="./engine/main.js?v=019"></script>
+  <script type="module" src="./engine/main.js?v=020"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 019 · LIVING CITY</small></div>
+    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>ALPHA 0.1.0 / BUILD 020</small></div>
     <div class="location"><span class="live-dot"></span> <span id="location-name">THE HEART</span> <small id="location-detail">Hazardovice · Field test</small></div>
     <button id="station-open" type="button" class="reset">FIRE SERVICE HQ</button>
     <button id="career-open" type="button" class="reset">Career</button>
@@ -67,6 +67,32 @@
         </section>
       </div>
       <div id="fire-panel" hidden><strong id="fire-info"></strong><button id="fire-action" type="button"></button></div>
+      <dialog id="alpha-menu" class="equipment-card dispatch-card" aria-labelledby="alpha-title">
+        <h1 id="alpha-title">Hazard City</h1>
+        <p>ALPHA 0.1.0 / BUILD 020</p>
+        <section id="alpha-options">
+          <button type="button" id="alpha-continue">Continue career</button>
+          <button type="button" id="alpha-new">New career</button>
+          <button type="button" id="alpha-how">How to play</button>
+          <button type="button" id="alpha-import">Import career</button>
+          <input type="file" id="alpha-import-file" accept=".json,application/json" hidden>
+          <button type="button" id="alpha-show-credits">Credits</button>
+          <p id="alpha-status" role="status"></p>
+        </section>
+        <section id="alpha-guide" hidden aria-labelledby="alpha-lesson-title">
+          <p id="alpha-lesson-index"></p>
+          <h2 id="alpha-lesson-title"></h2>
+          <p id="alpha-lesson-text" aria-live="polite"></p>
+          <button type="button" id="alpha-prev">Previous</button>
+          <button type="button" id="alpha-next">Next</button>
+          <button type="button" id="alpha-guide-back">Back</button>
+        </section>
+        <section id="alpha-credits" hidden>
+          <p>Project direction by Ada. Vehicle, environment and character artwork by HAZARD CITY Graphics Studio. Built with Phaser 3.</p>
+          <p>Fictional gameplay and English vocabulary examples.</p>
+          <button type="button" id="alpha-credits-back">Back</button>
+        </section>
+      </dialog>
       <dialog id="station-panel" class="equipment-card dispatch-card" aria-labelledby="station-title">
         <h1 id="station-title">Fire Service HQ</h1>
         <p id="station-balance"></p><p id="station-garage"></p>

@@ -1,4 +1,4 @@
-import {formatResponseTime} from './dispatch.js?v=019';
+import {formatResponseTime} from './dispatch.js?v=020';
 const labels={available:'CALL AVAILABLE',accepted:'PREPARE UNIT 01',responding:'EN ROUTE',onscene:'ON SCENE',reporting:'REPORT READY',complete:'INCIDENT CLOSED',failed:'RESPONSE FAILED',inactive:'NO CALL'};
 export function createDispatchUI(shared,context,clear,incoming){
   const m=shared.dispatch,card=document.getElementById('dispatch-card'),open=document.getElementById('dispatch-open'),action=document.getElementById('dispatch-action');
@@ -14,12 +14,13 @@ export function createDispatchUI(shared,context,clear,incoming){
   const api={get active(){return !card.hidden;},
     close(){if(!card.hidden){card.hidden=true;clear();}},
     render(){
-      const s=m.snapshot(),c=context(),missing=m.missing(shared.loadout);
+      const {phase,elapsed}=m,c=context();
       const offer=m.available?incoming?.pending:null;
       if(!offer)reviewing=false;
-      set('dispatch-status',(offer?'INCOMING CALL':labels[s.phase])+(s.phase==='responding'?' · '+formatResponseTime(s.elapsed):''));
-      open.disabled=!!c.busy||!c.ready||(s.phase!=='failed'&&(c.health<=0||c.vehicle?.destroyed))||c.driving&&(Math.abs(c.vehicle.speed)>2||Math.hypot(c.vehicle.driftX,c.vehicle.driftY)>2);
+      set('dispatch-status',(offer?'INCOMING CALL':labels[phase])+(phase==='responding'?' · '+formatResponseTime(elapsed):''));
+      open.disabled=!!c.busy||!c.ready||(phase!=='failed'&&(c.health<=0||c.vehicle?.destroyed))||c.driving&&(Math.abs(c.vehicle.speed)>2||Math.hypot(c.vehicle.driftX,c.vehicle.driftY)>2);
       if(!api.active)return;
+      const s=m.snapshot(),missing=m.missing(shared.loadout);
       review.hidden=!offer;decline.hidden=!offer||!reviewing;
       review.textContent=reviewing?'TRAINING SCENARIOS':'REVIEW INCOMING CALL';
       if(offer&&reviewing){
@@ -41,6 +42,6 @@ export function createDispatchUI(shared,context,clear,incoming){
   };
   open.onclick=()=>{if(open.disabled)return;clear();card.hidden=false;api.render();};
   document.getElementById('dispatch-close').onclick=api.close;
-  action.onclick=()=>{const {phase}=m.snapshot();if(phase==='available'){const call=reviewing?incoming?.pending:null;if(m.accept(call)){incoming?.clear();reviewing=false;api.close();}}else if(phase==='accepted'){if(m.deploy(context()))api.close();}else if(phase==='reporting'){m.submit(context());api.render();}else if(phase==='complete'||phase==='failed'){m.reset();api.render();}};
+  action.onclick=()=>{const {phase}=m;if(phase==='available'){const call=reviewing?incoming?.pending:null;if(m.accept(call)){incoming?.clear();reviewing=false;api.close();}}else if(phase==='accepted'){if(m.deploy(context()))api.close();}else if(phase==='reporting'){m.submit(context());api.render();}else if(phase==='complete'||phase==='failed'){m.reset();api.render();}};
   return api;
 }

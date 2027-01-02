@@ -1,20 +1,21 @@
-import {buildLiveCity,createIncoming,expandCivilianTraffic} from './live-city.js?v=019';
+import {createAlphaMenu} from './alpha-menu.js?v=020';
+import {buildLiveCity,createIncoming,expandCivilianTraffic} from './live-city.js?v=020';
 import {createJournal,createJournalUI} from './journal.js?v=019';
 import {createStationUI} from './station-ui.js?v=018';
 import {createFleet,upgradeFire} from './station.js?v=018';
 import {buildCity} from './city-map.js?v=017';
-import {createCareer} from './career.js?v=019';
-import {createCareerUI} from './career-ui.js?v=018';
-import {createDispatchUI} from './dispatch-ui.js?v=019';
-import {createLoadoutUI} from './loadout-ui.js?v=010';
-import {createInput} from './input.js?v=010';
+import {createCareer} from './career.js?v=020';
+import {createCareerUI} from './career-ui.js?v=020';
+import {createDispatchUI} from './dispatch-ui.js?v=020';
+import {createLoadoutUI} from './loadout-ui.js?v=020';
+import {createInput} from './input.js?v=020';
 import {scaleMapVehicles} from './vehicle-scale.js?v=010';
-import {createGameState} from './game-state.js?v=019';
+import {createGameState} from './game-state.js?v=020';
 import {createEmergencyControls} from './emergency.js?v=010';
 const loading = document.getElementById('loading');
 try {
   if (!window.Phaser) throw new Error('Phaser could not be loaded. Check your connection and reload.');
-  const {CityScene} = await import('../scenes/city.js?v=019');
+  const {CityScene} = await import('../scenes/city.js?v=020');
   const response = await fetch(new URL('../data/maps/the-heart.json?v=010',import.meta.url));
   if (!response.ok) throw new Error('The neighbourhood map could not be loaded.');
   const base = scaleMapVehicles(await response.json());
@@ -22,7 +23,7 @@ try {
   if(!trafficResponse.ok)throw new Error('Traffic data could not be loaded.');
   const baseTraffic=await trafficResponse.json();
   if(baseTraffic.map!==base.id)throw new Error('Traffic configuration does not match the map.');
-  const {InteriorScene}=await import('../scenes/interior.js?v=019');
+  const {InteriorScene}=await import('../scenes/interior.js?v=020');
   const loadJSON=async path=>{const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw new Error('Missing game data: '+path);return r.json();};
   const [station,vocabulary,loadoutConfig,fireMission,rescueMission,progression,expansion,shop,liveData,journalData]=await Promise.all([loadJSON('../data/maps/station-01.json?v=010'),loadJSON('../data/education/station-vocab.json?v=010'),loadJSON('../data/equipment/loadout-01.json?v=010'),loadJSON('../data/missions/first-fire.json?v=014'),loadJSON('../data/missions/courtyard-rescue.json?v=015'),loadJSON('../data/career/progression.json?v=017'),loadJSON('../data/maps/hazardovice.json?v=017'),loadJSON('../data/career/station-shop.json?v=018'),loadJSON('../data/city/live-incidents.json?v=019'),loadJSON('../data/education/journal.json?v=019')]);
   const {map,traffic,missions}=buildCity(base,baseTraffic,expansion);
@@ -32,7 +33,7 @@ try {
     getItem:key=>window.localStorage.getItem(key),
     setItem:(key,value)=>window.localStorage.setItem(key,value)
   },shop);
-  career.load();
+  const continued=career.load();
   const live=buildLiveCity(map,liveData),incoming=createIncoming(live.sites,liveData);
   const journal=createJournal(career,journalData);
   const record=(id,mission,outcome)=>{
@@ -46,6 +47,7 @@ try {
   document.getElementById("restart-person").addEventListener("click",()=>{input.clear();interior?.active?interior.resetTest():scene?.resetVehicle();});
   shared.journal=journal;
   scene = new CityScene(map,input,expandCivilianTraffic(traffic,map,liveData.extraCarsPerDistrictRoute),emergency,shared);
+  scene.entryPaused=true;
   scene.ambientPaths=live.pedestrians;
   scene.incoming=incoming;
   interior=new InteriorScene(station,vocabulary,input,shared,map.pedestrian,scene);
@@ -68,6 +70,12 @@ try {
     scale:{mode:Phaser.Scale.RESIZE},
     render:{antialias:true,roundPixels:false},
     scene:[scene,interior],audio:{noAudio:true}
+  });
+  createAlphaMenu(career,continued,()=>{
+    scene.resetFleet?.();
+    scene.entryPaused=false;
+    scene.district=null;
+    input.clear();
   });
   // Read-only snapshot for automated engine diagnostics.
   window.hazardCity = Object.freeze({snapshot:()=>({...scene.snapshot(),interior:interior.snapshot(),progress:shared.snapshot(),health:shared.health.value,loadout:shared.loadout.snapshot(),dispatch:shared.dispatch.snapshot(),career:career.snapshot(),vocabulary:career.words(),incoming:incoming.pending})});
