@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#191d20">
-  <title>HAZARD CITY — Hazardovice</title>
-  <link rel="stylesheet" href="./style.css?v=016">
+  <title>HAZARD CITY — Fire Service HQ</title>
+  <link rel="stylesheet" href="./style.css?v=018">
   <script defer src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
-  <script type="module" src="./engine/main.js?v=017"></script>
+  <script type="module" src="./engine/main.js?v=018"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 017 · HAZARDOVICE</small></div>
+    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 018 · FIRE SERVICE HQ</small></div>
     <div class="location"><span class="live-dot"></span> <span id="location-name">THE HEART</span> <small id="location-detail">Hazardovice · Field test</small></div>
+    <button id="station-open" type="button" class="reset">FIRE SERVICE HQ</button>
     <button id="career-open" type="button" class="reset">Career</button>
     <button id="reset" type="button" class="reset">↺ <span>Reset</span><kbd>R</kbd></button>
   </header>
@@ -66,10 +67,19 @@
         </section>
       </div>
       <div id="fire-panel" hidden><strong id="fire-info"></strong><button id="fire-action" type="button"></button></div>
+      <dialog id="station-panel" class="equipment-card dispatch-card" aria-labelledby="station-title">
+        <h1 id="station-title">Fire Service HQ</h1>
+        <p id="station-balance"></p><p id="station-garage"></p>
+        <label>Active engine <select id="station-vehicle"></select></label>
+        <p id="station-status" role="status"></p>
+        <div id="station-catalogue"></div>
+        <details><summary>Station expenses</summary><ol id="station-expenses"></ol></details>
+        <button type="button" id="station-close">Close</button>
+      </dialog>
       <dialog id="career-panel" class="equipment-card dispatch-card" aria-labelledby="career-title">
         <h1 id="career-title">Career</h1>
         <label>Player name <input id="career-name" maxlength="40"></label>
-        <p id="career-stats"></p><p id="career-totals"></p>
+        <p id="career-stats"></p><p id="career-finances"></p><p id="career-totals"></p>
         <details><summary>Mission history</summary><ol id="career-history"></ol></details>
         <p id="career-status" role="status"></p>
         <button type="button" id="career-save">Save locally</button>

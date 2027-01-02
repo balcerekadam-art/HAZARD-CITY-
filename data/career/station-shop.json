@@ -1,0 +1,11 @@
+{
+  "stationId": "station-01",
+  "catalogue": [
+    {"id":"service","name":"Vehicle servicing","price":250,"description":"Restore the parked engine to full condition."},
+    {"id":"tank","name":"Water tank upgrade","price":800,"description":"Carry half as much water again on every call.","capacityMultiplier":1.5},
+    {"id":"hose","name":"Extended hose","price":600,"description":"Move farther from the engine with the attack line connected.","extraLength":60},
+    {"id":"pump","name":"Improved pump","price":1200,"description":"Deliver water faster for quicker suppression and cooling.","flowMultiplier":1.5},
+    {"id":"garage","name":"Garage expansion","price":2500,"description":"Add a second bay for a reserve appliance."},
+    {"id":"reserve","name":"Reserve fire engine","price":5000,"description":"Add Unit 02 with its own condition. Requires a second bay."}
+  ]
+}

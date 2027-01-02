@@ -1,12 +1,13 @@
+import {readExpenses,standardUnit,stationState} from './station.js?v=018';
 export const careerKey='hazard-city-career-v1';
-const empty=()=>({version:1,name:'Firefighter',history:[]});
+const empty=()=>({version:2,name:'Firefighter',history:[],expenses:[],selected:standardUnit});
 const amount=value=>Number.isSafeInteger(value)&&value>=0;
 const label=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
-export function createCareer(config,storage){
+export function createCareer(config,storage,shop=null){
   let profile=empty(), message='';
   function decode(text){
     const value=JSON.parse(text);
-    if(value?.version!==1||!label(value.name,40)||!Array.isArray(value.history))throw new Error();
+    if(![1,2].includes(value?.version)||!label(value.name,40)||!Array.isArray(value.history))throw new Error();
     const ids=new Set();
     let xp=0,pln=0;
     const history=value.history.map(entry=>{
@@ -19,7 +20,10 @@ export function createCareer(config,storage){
       if(!amount(xp)||!amount(pln))throw new Error();
       return {id,mission,title,outcome,date,xp:earned,pln:paid};
     });
-    return {version:1,name:value.name.trim(),history};
+    const expenses=value.version===1?[]:readExpenses(value.expenses,pln);
+    const selected=value.version===1?standardUnit:value.selected;
+    if(!stationState(expenses,selected).vehicles.includes(selected))throw new Error('Invalid vehicle selection');
+    return {version:2,name:value.name.trim(),history,expenses,selected};
   }
   function persist(candidate,success){
     try{
@@ -33,6 +37,27 @@ export function createCareer(config,storage){
   }
   const api={
     get message(){return message;},
+    station(){return {...stationState(profile.expenses,profile.selected),id:shop?.stationId??'station-01'};},
+    purchase(id,{needsService=false}={}){
+      const item=shop?.catalogue.find(entry=>entry.id===id),station=api.station();
+      if(!item||!Number.isSafeInteger(item.price)||item.price<=0){message='Invalid purchase.';return false;}
+      if(station.owned.includes(id)){message='Already purchased.';return false;}
+      if(id==='reserve'&&station.vehicles.length>=station.capacity){message='Expand the garage first.';return false;}
+      if(id==='service'&&!needsService){message='A damaged engine must be parked at the station.';return false;}
+      if(api.snapshot().pln<item.price){message='Insufficient funds.';return false;}
+      const expenses=[...profile.expenses,{item:id,pln:item.price,date:new Date().toISOString()}];
+      try{readExpenses(expenses,api.snapshot().earnedPLN);}
+      catch{message='Invalid purchase.';return false;}
+      const candidate={...profile,expenses};
+      if(!persist(candidate,item.name+' purchased.'))return false;
+      profile=candidate;return true;
+    },
+    selectVehicle(selected){
+      if(!api.station().vehicles.includes(selected)){message='Vehicle unavailable.';return false;}
+      const candidate={...profile,selected};
+      if(!persist(candidate,selected+' selected.'))return false;
+      profile=candidate;return true;
+    },
     rename(name){
       if(!label(name,40)){message='Enter a name of 1 to 40 characters.';return false;}
       profile.name=name.trim();message='Name updated.';return true;
@@ -40,7 +65,9 @@ export function createCareer(config,storage){
     snapshot(){
       let xp=0,pln=0,completed=0;
       for(const row of profile.history){xp+=row.xp;pln+=row.pln;if(row.outcome==='complete')completed++;}
-      return {name:profile.name,xp,pln,level:config.levels.filter(threshold=>xp>=threshold).length,
+      const spentPLN=profile.expenses.reduce((total,row)=>total+row.pln,0);
+      return {name:profile.name,xp,pln:pln-spentPLN,earnedPLN:pln,spentPLN,
+        expenses:profile.expenses.map(row=>({...row})),level:config.levels.filter(threshold=>xp>=threshold).length,
         completed,failed:profile.history.length-completed,history:profile.history.map(row=>({...row}))};
     },
     record(id,mission,outcome){

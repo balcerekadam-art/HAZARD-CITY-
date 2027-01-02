@@ -51,3 +51,9 @@ Node tests cover progression, deduplication, persistence, invalid saves and stor
 Based on BUILD 016 main at `7587e68`. The continuous map grows from 2,200 × 1,600 to 6,600 × 3,200 world pixels. The Heart keeps its geometry, art, traffic and mission positions. New districts share a reusable road and traffic layout with district-local scenery and incident definitions. The expansion uses placeholder roofs and surfaces. Harbour water blocks driving and walking.
 
 Each new district uses one cached half-resolution ground canvas. The minimap background is cached, and traffic adds one civilian per district to bound simulation cost. The career save format stays at version 1. Automated tests cover connections, incident completion with published coordinates and BUILD 016 save compatibility. Chromium checks the original gameplay and crosses the eastern seam into The Villainov. Physical iPad Safari performance and a complete city tour are pending field checks.
+
+## BUILD 018 — Fire Service HQ
+
+Based on BUILD 017 main at `84ff034`. HQ is available inside the existing station. The career ledger derives ownership and garage capacity from successfully saved purchases and subtracts expenses from historic earnings. Failed writes leave the balance and upgrades unchanged. Servicing is repeatable for a damaged parked appliance. Other purchases are one-off. The active unit is saved, while wear on each engine is session-only. Both units reuse the existing artwork and loadout.
+
+The existing storage key reads both save versions. Version 1 is converted in memory, and the next successful save writes version 2. Invalid transactions, overspent or duplicate expense ledgers and unavailable vehicle selections are rejected. The seven incidents and six districts are retained. The next field check is HQ navigation and fleet switching on physical iPad Safari.

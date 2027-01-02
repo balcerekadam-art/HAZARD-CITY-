@@ -59,7 +59,7 @@ export function createFireVisual(scene){
     button.disabled=hint!=='Connect hose'&&hint!=='Hold to spray';
     const flames=s.zones.filter(z=>z.intensity>0).length;
     const hotSpots=s.zones.filter(z=>z.intensity===0&&z.heat>=f.ignitionHeat).length;
-    const line='FLAMES '+flames+' · HOT SPOTS '+hotSpots+' · WATER '+Math.ceil(100*s.water/f.capacity)+'%'+(s.supply?' · HYDRANT ON':'');
+    const line='FLAMES '+flames+' · HOT SPOTS '+hotSpots+' · WATER '+Math.ceil(100*s.water/fire.capacity)+'%'+(s.supply?' · HYDRANT ON':'');
     if(info.textContent!==line)info.textContent=line;
 
     for(const z of s.zones){

@@ -6,6 +6,7 @@ export function createCareerUI(career,canOpen,clear){
     name.value=s.name;
     element('career-stats').textContent=
       'Level '+s.level+' · '+s.xp+' XP · '+s.pln.toLocaleString('en-GB')+' PLN';
+    element('career-finances').textContent='Earned '+s.earnedPLN+' PLN · Expenses '+s.spentPLN+' PLN';
     element('career-totals').textContent=s.completed+' completed · '+s.failed+' failed';
     element('career-history').replaceChildren(...s.history.slice().reverse().map(row=>{
       const item=document.createElement('li');

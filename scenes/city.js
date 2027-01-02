@@ -1,6 +1,6 @@
 import {districtAt} from '../engine/city-map.js?v=017';
 import {drawDistrict} from './district-visuals.js?v=017';
-import {createFireVisual} from './fire-visual.js?v=015';
+import {createFireVisual} from './fire-visual.js?v=018';
 import {renderLoadoutHUD,drawDroppedItems} from '../engine/loadout-ui.js?v=010';
 import {nearCompartment} from '../engine/loadout.js?v=010';
 import {movingCarImpact} from '../engine/person-health.js?v=010';
@@ -177,6 +177,7 @@ export class CityScene extends Phaser.Scene{
   }
   resetVehicle(){
     if(!this.ready)return;
+    this.resetFleet?.();
     this.mode='driving';this.pedestrian=null;this.notice='';this.noticeUntil=0;this.transition=null;this.enteringInterior=false;this.shared.reset();this.drawFire();this.loadoutUI.close();this.dispatchUI.close();
     this.cameras.main.off('camerafadeoutcomplete');this.cameras.main.resetFX();this.doorVisual(this.v,null,0);
     this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);this.emergency.setDisabled(false);this.emergency.reset();this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);this.switchMode("driving");this.renderTruck();this.footVisual.render(null);this.cameras.main.centerOn(this.v.x,this.v.y);this.trafficVisuals(this.traffic);this.renderHud();
@@ -320,6 +321,7 @@ export class CityScene extends Phaser.Scene{
       document.getElementById('condition-fill').style.width=health+'%';
     }
     set('condition-value',health+'%');
+    if(this.stationUnit)document.getElementById('condition-meter').setAttribute('aria-label',this.stationUnit()+' condition');
     const panel=meter.parentElement;
     panel.classList.toggle('damaged',health<=75&&health>30);
     panel.classList.toggle('critical',health<=30);
@@ -329,6 +331,6 @@ export class CityScene extends Phaser.Scene{
   snapshot(){
     if(!this.ready)return {ready:false};
     const camera=this.cameras.main;
-    return {ready:true,...this.v,mode:this.mode,transition:this.transition?{kind:this.transition.kind,elapsed:this.transition.elapsed,duration:this.transition.duration,door:this.transition.door.side}:null,location:this.shared.location,pedestrian:this.pedestrian?{...this.pedestrian}:null,vehicleTexture:this.truck.texture.key,cabArtwork:this.doorVisual.active??null,collisions:this.hits,camera:{x:camera.scrollX,y:camera.scrollY},map:this.map.id,traffic:this.traffic.snapshot(),simulationTime:this.traffic.time,emergency:this.emergency.read(),signals:this.trafficConfig.intersections.filter(i=>!i.kind||i.kind==='signal').map(i=>({id:i.id,ew:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ew'),ns:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ns')}))};
+    return {ready:true,...this.v,unit:this.stationUnit?.(),mode:this.mode,transition:this.transition?{kind:this.transition.kind,elapsed:this.transition.elapsed,duration:this.transition.duration,door:this.transition.door.side}:null,location:this.shared.location,pedestrian:this.pedestrian?{...this.pedestrian}:null,vehicleTexture:this.truck.texture.key,cabArtwork:this.doorVisual.active??null,collisions:this.hits,camera:{x:camera.scrollX,y:camera.scrollY},map:this.map.id,traffic:this.traffic.snapshot(),simulationTime:this.traffic.time,emergency:this.emergency.read(),signals:this.trafficConfig.intersections.filter(i=>!i.kind||i.kind==='signal').map(i=>({id:i.id,ew:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ew'),ns:signalState(i,this.traffic.time,this.trafficConfig.signalTiming,'ns')}))};
   }
 }

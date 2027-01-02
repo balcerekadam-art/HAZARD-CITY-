@@ -1,16 +1,18 @@
+import {createStationUI} from './station-ui.js?v=018';
+import {createFleet,upgradeFire} from './station.js?v=018';
 import {buildCity} from './city-map.js?v=017';
-import {createCareer} from './career.js?v=016';
-import {createCareerUI} from './career-ui.js?v=016';
+import {createCareer} from './career.js?v=018';
+import {createCareerUI} from './career-ui.js?v=018';
 import {createDispatchUI} from './dispatch-ui.js?v=015';
 import {createLoadoutUI} from './loadout-ui.js?v=010';
 import {createInput} from './input.js?v=010';
 import {scaleMapVehicles} from './vehicle-scale.js?v=010';
-import {createGameState} from './game-state.js?v=016';
+import {createGameState} from './game-state.js?v=018';
 import {createEmergencyControls} from './emergency.js?v=010';
 const loading = document.getElementById('loading');
 try {
   if (!window.Phaser) throw new Error('Phaser could not be loaded. Check your connection and reload.');
-  const {CityScene} = await import('../scenes/city.js?v=017');
+  const {CityScene} = await import('../scenes/city.js?v=018');
   const response = await fetch(new URL('../data/maps/the-heart.json?v=010',import.meta.url));
   if (!response.ok) throw new Error('The neighbourhood map could not be loaded.');
   const base = scaleMapVehicles(await response.json());
@@ -20,16 +22,16 @@ try {
   if(baseTraffic.map!==base.id)throw new Error('Traffic configuration does not match the map.');
   const {InteriorScene}=await import('../scenes/interior.js?v=010');
   const loadJSON=async path=>{const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw new Error('Missing game data: '+path);return r.json();};
-  const [station,vocabulary,loadoutConfig,fireMission,rescueMission,progression,expansion]=await Promise.all([loadJSON('../data/maps/station-01.json?v=010'),loadJSON('../data/education/station-vocab.json?v=010'),loadJSON('../data/equipment/loadout-01.json?v=010'),loadJSON('../data/missions/first-fire.json?v=014'),loadJSON('../data/missions/courtyard-rescue.json?v=015'),loadJSON('../data/career/progression.json?v=017'),loadJSON('../data/maps/hazardovice.json?v=017')]);
+  const [station,vocabulary,loadoutConfig,fireMission,rescueMission,progression,expansion,shop]=await Promise.all([loadJSON('../data/maps/station-01.json?v=010'),loadJSON('../data/education/station-vocab.json?v=010'),loadJSON('../data/equipment/loadout-01.json?v=010'),loadJSON('../data/missions/first-fire.json?v=014'),loadJSON('../data/missions/courtyard-rescue.json?v=015'),loadJSON('../data/career/progression.json?v=017'),loadJSON('../data/maps/hazardovice.json?v=017'),loadJSON('../data/career/station-shop.json?v=018')]);
   const {map,traffic,missions}=buildCity(base,baseTraffic,expansion);
   const missionConfig=[fireMission,rescueMission,...missions];
   if(missionConfig.some(m=>m.map!==map.id))throw new Error("Dispatch map mismatch.");
   const career=createCareer(progression,{
     getItem:key=>window.localStorage.getItem(key),
     setItem:(key,value)=>window.localStorage.setItem(key,value)
-  });
+  },shop);
   career.load();
-  const shared=createGameState(loadoutConfig,missionConfig,career.record);const loadoutUI=createLoadoutUI(shared,vocabulary);let scene,interior;
+  const shared=createGameState(loadoutConfig,missionConfig,career.record,fire=>upgradeFire(fire,career.station(),shop.catalogue));const loadoutUI=createLoadoutUI(shared,vocabulary);let scene,interior;
   const input = createInput(()=>interior?.active?interior.resetTest():scene?.resetVehicle(),()=>{if(dispatchUI.active)dispatchUI.close();else if(loadoutUI.active)loadoutUI.close();else if(interior?.active)interior.toggleInteraction();else scene?.toggleInteraction();},()=>{if(dispatchUI.active)dispatchUI.close();else if(interior?.active)interior.toggleInventory();else scene?.toggleInventory();});
   const emergency=createEmergencyControls();
   document.getElementById("restart-person").addEventListener("click",()=>{input.clear();interior?.active?interior.resetTest():scene?.resetVehicle();});
@@ -41,6 +43,12 @@ try {
   createCareerUI(career,()=>!dispatchUI.active&&!context().busy,input.clear);
   scene.dispatchUI=interior.dispatchUI=dispatchUI;
   scene.dispatchContext=interior.dispatchContext=context;
+  const fleet=createFleet();
+  function vehicleAtStation(){
+    const entrance=map.entrances.find(e=>e.destination===shop.stationId);
+    return entrance&&Math.hypot(scene.v.x-entrance.approach.x,scene.v.y-entrance.approach.y)<=180;
+  }
+  createStationUI({career,shop,fleet,context,vehicleAtStation,input,scene,interior,dispatchUI});
   const game = new Phaser.Game({
     type:Phaser.CANVAS, parent:'game', backgroundColor:'#414d3e',
     width:960,height:540,
