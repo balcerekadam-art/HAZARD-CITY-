@@ -1,0 +1,15 @@
+{
+  "id": "courtyard-rescue",
+  "map": "the-heart-test-02",
+  "title": "Courtyard rescue",
+  "address": "Residential block, The Heart",
+  "briefing": "A casualty is waiting outside the residential block. Load the radio aboard Unit 01 and respond. On foot, follow the casualty marker and use the interaction button to carry them to the marked safe area.",
+  "required": ["radio"],
+  "target": {"x": 1540, "y": 823, "radius": 60},
+  "stopSpeed": 8,
+  "rescue": {
+    "casualty": {"x": 1565, "y": 775, "radius": 20, "label": "CASUALTY"},
+    "safe": {"x": 1500, "y": 770, "radius": 24, "label": "SAFE AREA"}
+  },
+  "report": "Unit 01 to Control. One casualty moved to the safe area. Rescue complete."
+}
