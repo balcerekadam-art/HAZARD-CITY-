@@ -1,3 +1,4 @@
+import {createAmbientPedestrians} from './ambient-pedestrians.js?v=019';
 import {districtAt} from '../engine/city-map.js?v=017';
 import {drawDistrict} from './district-visuals.js?v=017';
 import {createFireVisual} from './fire-visual.js?v=018';
@@ -157,6 +158,7 @@ export class CityScene extends Phaser.Scene{
       this.add.text(e.x,e.y+14,'ENTRANCE',{fontFamily:'Arial',fontSize:'9px',fontStyle:'bold',color:'#f9edc3',backgroundColor:'#40483d',padding:{x:3,y:2}}).setOrigin(.5).setDepth(2);
     }
     this.dropVisual=this.add.graphics().setDepth(8);
+    this.drawAmbient=createAmbientPedestrians(this,this.ambientPaths??[]);
     this.drawFire=createFireVisual(this);
     this.dispatchMarker=this.add.graphics().setDepth(3);
     this.casualtyMarker=this.add.graphics().setDepth(13);
@@ -178,6 +180,7 @@ export class CityScene extends Phaser.Scene{
   resetVehicle(){
     if(!this.ready)return;
     this.resetFleet?.();
+    this.incoming?.clear();
     this.mode='driving';this.pedestrian=null;this.notice='';this.noticeUntil=0;this.transition=null;this.enteringInterior=false;this.shared.reset();this.drawFire();this.loadoutUI.close();this.dispatchUI.close();
     this.cameras.main.off('camerafadeoutcomplete');this.cameras.main.resetFX();this.doorVisual(this.v,null,0);
     this.v=makeVehicle(this.map);this.accumulator=0;this.hits=0;this.recentCollision=0;this.minimapTime=0;this.lastImpactDamage=0;this.impactFlash=0;this.traffic=new TrafficSimulation(this.trafficConfig,this.map,this.obstacles);this.emergency.setDisabled(false);this.emergency.reset();this.truck.setPosition(this.v.x,this.v.y).setRotation(this.v.angle);this.switchMode("driving");this.renderTruck();this.footVisual.render(null);this.cameras.main.centerOn(this.v.x,this.v.y);this.trafficVisuals(this.traffic);this.renderHud();
@@ -251,7 +254,9 @@ export class CityScene extends Phaser.Scene{
   }
   update(_time,delta){
     if(!this.ready)return;
-    this.accumulator+=Math.min(delta/1000,.1);
+    const dt=Math.min(delta/1000,.1);
+    this.accumulator+=dt;
+    this.incoming?.tick(dt,this.shared.dispatch.available);
     let input=this.dispatchUI.active?{}:this.controls.read();const step=1/120;
     while(this.accumulator>=step){
       const wasDestroyed=this.v.destroyed;
@@ -282,6 +287,7 @@ export class CityScene extends Phaser.Scene{
     if(this.shared.health.value<=0){this.shared.dispatch.fail("Firefighter incapacitated");this.loadoutUI.close();this.controls.clear();}
     if(this.v.destroyed){this.shared.dispatch.fail("Unit 01 disabled");}
     this.drawFire();
+    this.drawAmbient(this.traffic.time);
     const dispatch=this.shared.dispatch, target=dispatch.target();
     this.casualtyMarker.clear();
     const casualty=dispatch.carrying?this.pedestrian:target===dispatch.config?.rescue?.casualty?target:null;
@@ -296,7 +302,7 @@ export class CityScene extends Phaser.Scene{
   renderHud(){
     const set=(id,value)=>{const el=document.getElementById(id);if(el.textContent!==String(value))el.textContent=String(value);};
     const district=districtAt(this.map.districts??[],this.pedestrian??this.v);
-    if(this.district!==district){this.district=district;set('location-name',district?.name??'THE HEART');}
+    if(this.district!==district){this.district=district;set('location-name',district?.name??'THE HEART');if(district)this.shared.journal?.discover('district:'+district.id);}
     set('speed',Math.round(Math.abs(this.pedestrian?(this.pedestrian.moving?(this.pedestrian.moveSpeed??this.footConfig.speed):0):this.v.speed)/this.map.world.pixelsPerMetre*3.6));
     set('gear',this.pedestrian?(this.pedestrian.running?'SPRINT':this.pedestrian.brisk?'BRISK':'WALK'):this.v.destroyed?'—':this.v.speed>1?'D':this.v.speed< -1?'R':'N');
     const emergency=this.emergency.read();

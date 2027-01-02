@@ -57,3 +57,9 @@ Each new district uses one cached half-resolution ground canvas. The minimap bac
 Based on BUILD 017 main at `84ff034`. HQ is available inside the existing station. The career ledger derives ownership and garage capacity from successfully saved purchases and subtracts expenses from historic earnings. Failed writes leave the balance and upgrades unchanged. Servicing is repeatable for a damaged parked appliance. Other purchases are one-off. The active unit is saved, while wear on each engine is session-only. Both units reuse the existing artwork and loadout.
 
 The existing storage key reads both save versions. Version 1 is converted in memory, and the next successful save writes version 2. Invalid transactions, overspent or duplicate expense ledgers and unavailable vehicle selections are rejected. The seven incidents and six districts are retained. The next field check is HQ navigation and fleet switching on physical iPad Safari.
+
+## BUILD 019 — Living City
+
+Based on BUILD 018 main at `d4defff`. The dispatcher offers one live incident at a time from 12 predefined locations across six districts. The builder checks arrival clearance, walking routes and attack line reach. All three difficulties and both templates are available in each district. The seven training calls retain their original definitions and rewards.
+
+The live scheduler runs while the city scene is active and dispatch is available. Walkers are kinematic decorations drawn in one camera-culled graphics layer. Five additional civilians share the district loops. Save version 3 adds discovered vocabulary IDs. Versions 1 and 2 load with existing rewards, expenses and vehicle selection intact. Exports include progress in the journal. Next field check is live dispatch, readability of the journal and busy district performance on physical iPad Safari.

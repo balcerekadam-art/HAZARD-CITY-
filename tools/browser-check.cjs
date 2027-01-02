@@ -206,6 +206,25 @@ async function run(){
     assert.equal(hq.career.spentPLN,8300);
     assert.equal(hq.career.history[0].pln,9000);
     console.log('PASS: station access, migration, purchases, garage, vehicle selection and reload');
+    await page.route('**/data/city/live-incidents.json*',async route=>{
+      const json=JSON.parse(fs.readFileSync('data/city/live-incidents.json'));
+      json.intervalSeconds=[.2,.2];
+      await route.fulfill({json});
+    });
+    await boot();
+    await page.waitForFunction(()=>document.querySelector('#dispatch-status').textContent==='INCOMING CALL');
+    await tap('#dispatch-open');await tap('#dispatch-review');
+    assert.match(await page.locator('#dispatch-detail').innerText(),/Minor|Moderate|Major/);
+    await tap('#dispatch-decline');
+    await page.waitForFunction(()=>window.hazardCity.snapshot().incoming!==null);
+    await tap('#dispatch-review');await tap('#dispatch-action');
+    await page.waitForFunction(()=>window.hazardCity.snapshot().dispatch.phase==='accepted');
+    assert.match(await page.evaluate(()=>window.hazardCity.snapshot().dispatch.missionId),/^live-/);
+    assert.equal(await page.evaluate(()=>window.hazardCity.snapshot().incoming),null);
+    await tap('#career-open');await tap('#journal-open');
+    assert.match(await page.locator('#journal-entries').innerText(),/fire station.*remiza strażacka/);
+    await tap('#journal-close');await tap('#career-close');
+    console.log('PASS: incoming notification, decline, accept and persistent location vocabulary');
     assert.deepEqual(errors,[]);
     console.log('PASS: hydrant proximity, three touch layouts, attachment, reset');
   }finally{await browser.close();}

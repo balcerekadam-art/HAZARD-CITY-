@@ -125,3 +125,9 @@ body[data-location="interior"] #station-open{display:block}
 #station-panel::backdrop{background:#101618b3}
 #station-panel select{min-height:44px}
 #station-catalogue>div{border-top:1px solid #676051;padding:7px 0}
+
+#dispatch-review[hidden],#dispatch-decline[hidden]{display:none}
+#journal-panel{margin:auto;max-height:90dvh;color:#f5e4bd}
+#journal-panel::backdrop{background:#101618b3}
+#journal-panel dt{font-weight:bold;margin-top:12px}
+#journal-panel dd{margin-left:0}

@@ -2,7 +2,7 @@ import {createFire} from './fire.js?v=018';
 // Session state for editable fictional incidents.
 export function createDispatch(definitions=null,onResult=null,tuneFire=fire=>fire){
   const missions=Array.isArray(definitions)?definitions:definitions?[definitions]:[];
-  let config=missions[0];
+  let config=missions[0],training=config;
   let rescue,attempt;
   const within=({x,y},target)=>Math.hypot(x-target.x,y-target.y)<=target.radius;
   function finish(c,details={}){
@@ -16,13 +16,14 @@ export function createDispatch(definitions=null,onResult=null,tuneFire=fire=>fir
   const stopped=(v,limit)=>v&&Math.abs(v.speed)<=limit&&Math.hypot(v.driftX??0,v.driftY??0)<=limit;
   const api={
     missions,
+    get available(){return phase==='available';},
     get carrying(){return phase==='onscene'&&rescue==='carrying';},
     get config(){return config;},
     select(id){
       if(phase!=='available')return false;
       const selected=missions.find(m=>m.id===id);
       if(!selected)return false;
-      config=selected;api.reset();return true;
+      training=selected;api.reset();return true;
     },
     rescueAction(c){
       if(phase!=='onscene'||!rescue||c.driving||c.busy||!c.person||c.health<=0||c.vehicle?.destroyed)return null;
@@ -41,8 +42,8 @@ export function createDispatch(definitions=null,onResult=null,tuneFire=fire=>fir
       finish(c,{rescued:1});return true;
     },
     get fire(){return phase==='onscene'?fire:null;},
-    reset(){fire=null;rescue=null;phase=config?'available':'inactive';elapsed=0;report=null;},
-    accept(){if(phase!=='available')return false;attempt=onResult?globalThis.crypto.randomUUID():null;phase='accepted';return true;},
+    reset(){fire=null;rescue=null;config=training;phase=config?'available':'inactive';elapsed=0;report=null;},
+    accept(call){if(phase!=='available')return false;if(call)config=call;attempt=onResult?globalThis.crypto.randomUUID():null;phase='accepted';return true;},
     missing,
     canDeploy(c){return phase==='accepted'&&c.driving&&!c.busy&&c.health>0&&c.vehicle&&!c.vehicle.destroyed&&stopped(c.vehicle,2)&&missing(c.loadout).length===0;},
     deploy(c){if(!api.canDeploy(c))return false;phase='responding';return true;},
@@ -60,6 +61,7 @@ export function createDispatch(definitions=null,onResult=null,tuneFire=fire=>fir
       }
       if(phase!=='responding')return;
       elapsed+=Math.max(0,dt);
+      if(elapsed>=config.responseLimit){api.fail('Response time limit exceeded');return;}
       const v=c.vehicle,t=config.target;
       if(c.driving&&!c.busy&&stopped(v,config.stopSpeed)&&Math.hypot(v.x-t.x,v.y-t.y)<=t.radius&&missing(c.loadout).length===0){
         if(config.fire){phase='onscene';fire=createFire(tuneFire(config.fire));return;}

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#191d20">
-  <title>HAZARD CITY — Fire Service HQ</title>
-  <link rel="stylesheet" href="./style.css?v=018">
+  <title>HAZARD CITY — Living City</title>
+  <link rel="stylesheet" href="./style.css?v=019">
   <script defer src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
-  <script type="module" src="./engine/main.js?v=018"></script>
+  <script type="module" src="./engine/main.js?v=019"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 018 · FIRE SERVICE HQ</small></div>
+    <div class="brand"><strong>HAZARD <span>CITY</span></strong><small>BUILD 019 · LIVING CITY</small></div>
     <div class="location"><span class="live-dot"></span> <span id="location-name">THE HEART</span> <small id="location-detail">Hazardovice · Field test</small></div>
     <button id="station-open" type="button" class="reset">FIRE SERVICE HQ</button>
     <button id="career-open" type="button" class="reset">Career</button>
@@ -36,7 +36,7 @@
           <div id="person-meter" class="condition-meter" role="meter" aria-label="Firefighter health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="person-fill"></div></div>
         </div>
         <div id="loadout-progress" class="loadout-progress">LOADOUT 0/4</div>
-        <button id="dispatch-open" type="button" disabled><strong>DISPATCH</strong><small id="dispatch-status">CALL AVAILABLE</small></button>
+        <button id="dispatch-open" type="button" disabled><strong>DISPATCH</strong><small id="dispatch-status" aria-live="polite">CALL AVAILABLE</small></button>
       </div>
       <aside class="minimap-panel" aria-label="Minimap of The Heart">
         <canvas id="minimap" width="220" height="160" aria-label="Map showing your fire engine, fire station, traffic and camera view"></canvas>
@@ -88,14 +88,22 @@
         <label for="career-file">Import JSON</label>
         <input type="file" id="career-file" accept=".json,application/json">
         <button type="button" id="career-new">New career</button>
+        <button type="button" id="journal-open">Vocabulary journal</button>
         <button type="button" id="career-close">Close</button>
+      </dialog>
+      <dialog id="journal-panel" class="equipment-card dispatch-card" aria-labelledby="journal-title">
+        <h1 id="journal-title">Vocabulary journal</h1>
+        <p id="journal-count"></p><dl id="journal-entries"></dl>
+        <button type="button" id="journal-close">Back to career</button>
       </dialog>
       <div id="dispatch-card" class="equipment-overlay" hidden>
         <section class="equipment-card dispatch-card" role="dialog" aria-labelledby="dispatch-title">
           <small>INCIDENT CONTROL · FIELD TEST</small><h1 id="dispatch-title"></h1>
-          <label id="dispatch-picker">Incident <select id="dispatch-mission"></select></label>
+          <button type="button" id="dispatch-review" hidden>REVIEW INCOMING CALL</button>
+          <label id="dispatch-picker">Training incident <select id="dispatch-mission"></select></label>
           <strong id="dispatch-address"></strong><p id="dispatch-brief"></p><p id="dispatch-detail"></p>
           <button type="button" id="dispatch-action">ACCEPT CALL</button>
+          <button type="button" id="dispatch-decline" hidden>DECLINE CALL</button>
           <button type="button" id="dispatch-close">CLOSE (E)</button>
         </section>
       </div>

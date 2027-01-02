@@ -89,6 +89,7 @@ export class InteriorScene extends Phaser.Scene{
     }
     if(!target.entry)return;
     this.openItem=target.entry.id;this.shared.inspected.add(target.entry.id);
+    this.shared.journal?.discover('inspect:'+target.entry.id);
     set('equipment-term',target.entry.term);set('equipment-definition',target.entry.definition);set('equipment-polish',target.entry.polish);
     document.getElementById('fixture-loadout').hidden=!this.shared.loadout.config.items.some(i=>i.fixture===target.fixture.id);
     document.getElementById('equipment-card').hidden=false;this.renderHud();

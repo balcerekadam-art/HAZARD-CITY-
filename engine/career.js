@@ -1,13 +1,13 @@
 import {readExpenses,standardUnit,stationState} from './station.js?v=018';
 export const careerKey='hazard-city-career-v1';
-const empty=()=>({version:2,name:'Firefighter',history:[],expenses:[],selected:standardUnit});
+const empty=()=>({version:3,name:'Firefighter',history:[],expenses:[],selected:standardUnit,words:[]});
 const amount=value=>Number.isSafeInteger(value)&&value>=0;
 const label=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
 export function createCareer(config,storage,shop=null){
   let profile=empty(), message='';
   function decode(text){
     const value=JSON.parse(text);
-    if(![1,2].includes(value?.version)||!label(value.name,40)||!Array.isArray(value.history))throw new Error();
+    if(![1,2,3].includes(value?.version)||!label(value.name,40)||!Array.isArray(value.history))throw new Error();
     const ids=new Set();
     let xp=0,pln=0;
     const history=value.history.map(entry=>{
@@ -23,7 +23,9 @@ export function createCareer(config,storage,shop=null){
     const expenses=value.version===1?[]:readExpenses(value.expenses,pln);
     const selected=value.version===1?standardUnit:value.selected;
     if(!stationState(expenses,selected).vehicles.includes(selected))throw new Error('Invalid vehicle selection');
-    return {version:2,name:value.name.trim(),history,expenses,selected};
+    const words=value.version<3?[]:value.words;
+    if(!Array.isArray(words)||!words.every(id=>label(id,80))||new Set(words).size!==words.length)throw new Error('Invalid vocabulary journal');
+    return {version:3,name:value.name.trim(),history,expenses,selected,words};
   }
   function persist(candidate,success){
     try{
@@ -37,6 +39,14 @@ export function createCareer(config,storage,shop=null){
   }
   const api={
     get message(){return message;},
+    words(){return [...profile.words];},
+    discover(ids){
+      const added=[...new Set(ids)].filter(id=>!profile.words.includes(id));
+      if(!added.length)return false;
+      profile.words.push(...added);
+      persist(profile,'Vocabulary updated.');
+      return true;
+    },
     station(){return {...stationState(profile.expenses,profile.selected),id:shop?.stationId??'station-01'};},
     purchase(id,{needsService=false}={}){
       const item=shop?.catalogue.find(entry=>entry.id===id),station=api.station();
@@ -72,7 +82,7 @@ export function createCareer(config,storage,shop=null){
     },
     record(id,mission,outcome){
       if(profile.history.some(row=>row.id===id))return false;
-      const reward=outcome==='complete'?config.rewards[mission.id]:null;
+      const reward=outcome==='complete'?(mission.reward??config.rewards[mission.id]):null;
       const entry={id,mission:mission.id,title:mission.title,outcome,date:new Date().toISOString(),
         xp:reward?.xp??0,pln:reward?.pln??0};
       profile.history.push(entry);
