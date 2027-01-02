@@ -92,3 +92,25 @@ test('legacy saves migrate and HQ purchases respect ownership, capacity and fund
   assert.equal(loaded.importJSON(JSON.stringify(invalid)),false);
   assert.deepEqual(loaded.snapshot(),career.snapshot());
 });
+
+test('cancelled imports, storage failures and stale tabs preserve career data',()=>{
+  const storage=store(),career=createCareer(config,storage);
+  career.rename('Ada');career.save();
+  const saved=storage.getItem(careerKey);
+  const backup=saved.replace('Ada','Backup');
+  assert.equal(career.importJSON(backup,()=>false),false);
+  assert.equal(career.snapshot().name,'Ada');
+  const stale=createCareer(config,storage);
+  assert.ok(stale.load());
+  career.rename('Current');assert.ok(career.save());
+  stale.rename('Old tab');assert.equal(stale.save(),false);
+  assert.equal(JSON.parse(storage.getItem(careerKey)).name,'Current');
+  storage.setItem(careerKey,'unreadable');
+  assert.equal(stale.load(),false);
+  stale.discover(['locker']);
+  assert.equal(storage.getItem(careerKey),'unreadable');
+  const blocked=createCareer(config,{getItem:()=>saved,setItem(){throw Error('quota');}});
+  assert.ok(blocked.load());
+  assert.equal(blocked.importJSON(backup),false);
+  assert.equal(blocked.snapshot().name,'Ada');
+});

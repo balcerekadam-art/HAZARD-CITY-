@@ -31,6 +31,17 @@ export function createFireVisual(scene){
     }
   };
   for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,e=>{if(pointer===e.pointerId)release();});
+  button.addEventListener('keydown',e=>{
+    if((e.code!=='Space'&&e.code!=='Enter')||m.fire?.status(scene.dispatchContext())!=='Hold to spray')return;
+    e.preventDefault();e.stopPropagation();
+    if(pointer===null){pointer='keyboard';scene.spray=true;}
+  });
+  button.addEventListener('keyup',e=>{
+    if((e.code==='Space'||e.code==='Enter')&&pointer==='keyboard'){
+      e.preventDefault();e.stopPropagation();release();
+    }
+  });
+  button.addEventListener('blur',()=>{if(pointer==='keyboard')release();});
   window.addEventListener('blur',release);
   document.addEventListener('visibilitychange',release);
   return ()=>{

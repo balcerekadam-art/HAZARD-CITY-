@@ -4,7 +4,7 @@ const empty=()=>({version:3,name:'Firefighter',history:[],expenses:[],selected:s
 const amount=value=>Number.isSafeInteger(value)&&value>=0;
 const label=(value,max)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
 export function createCareer(config,storage,shop=null){
-  let profile=empty(), message='';
+  let profile=empty(),message='',protectedSave=false,knownSave;
   function decode(text){
     const value=JSON.parse(text);
     if(![1,2,3].includes(value?.version)||!label(value.name,40)||!Array.isArray(value.history))throw new Error();
@@ -27,9 +27,15 @@ export function createCareer(config,storage,shop=null){
     if(!Array.isArray(words)||!words.every(id=>label(id,80))||new Set(words).size!==words.length)throw new Error('Invalid vocabulary journal');
     return {version:3,name:value.name.trim(),history,expenses,selected,words};
   }
-  function persist(candidate,success){
+  function persist(candidate,success,replace=false){
     try{
-      storage.setItem(careerKey,JSON.stringify(candidate));
+      if(!replace&&(protectedSave||(knownSave!==undefined&&storage.getItem(careerKey)!==knownSave))){
+        message='Local save is unreadable or has changed. Export a backup before replacing it.';
+        return false;
+      }
+      const text=JSON.stringify(candidate);
+      storage.setItem(careerKey,text);
+      knownSave=text;protectedSave=false;
       message=success;
       return true;
     }catch{
@@ -93,22 +99,23 @@ export function createCareer(config,storage,shop=null){
     load(){
       try{
         const text=storage.getItem(careerKey);
-        if(text===null){message='No local career save found.';return false;}
-        profile=decode(text);message='Career loaded.';return true;
-      }catch{message='Local career save is unavailable or invalid.';return false;}
+        if(text===null){knownSave=null;protectedSave=false;message='No local career save found.';return false;}
+        profile=decode(text);knownSave=text;protectedSave=false;message='Career loaded.';return true;
+      }catch{protectedSave=true;message='Local career save is unavailable or invalid. Automatic replacement is blocked.';return false;}
     },
     exportJSON(){return JSON.stringify(profile,null,2);},
-    importJSON(text){
+    importJSON(text,confirmReplace=()=>true){
       let candidate;
       try{candidate=decode(text);}
       catch{message='Invalid career file. Current progress kept.';return false;}
+      if(!confirmReplace()){message='Import cancelled. Current progress kept.';return false;}
+      if(storage&&!persist(candidate,'Career imported and saved.',true))return false;
       profile=candidate;
-      persist(profile,'Career imported and saved.');
       return true;
     },
     newCareer(){
       const candidate=empty();
-      if(!persist(candidate,'New career started.'))return false;
+      if(!persist(candidate,'New career started.',true))return false;
       profile=candidate;return true;
     }
   };

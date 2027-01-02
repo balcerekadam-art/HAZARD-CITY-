@@ -15,6 +15,8 @@ export function createDispatch(definitions=null,onResult=null,tuneFire=fire=>fir
   const missing=loadout=>config?config.required.filter(word=>!loadout.list('truck').some(i=>i.word===word)):[];
   const stopped=(v,limit)=>v&&Math.abs(v.speed)<=limit&&Math.hypot(v.driftX??0,v.driftY??0)<=limit;
   const api={
+    get phase(){return phase;},
+    get elapsed(){return elapsed;},
     missions,
     get available(){return phase==='available';},
     get carrying(){return phase==='onscene'&&rescue==='carrying';},
@@ -43,7 +45,7 @@ export function createDispatch(definitions=null,onResult=null,tuneFire=fire=>fir
     },
     get fire(){return phase==='onscene'?fire:null;},
     reset(){fire=null;rescue=null;config=training;phase=config?'available':'inactive';elapsed=0;report=null;},
-    accept(call){if(phase!=='available')return false;if(call)config=call;attempt=onResult?globalThis.crypto.randomUUID():null;phase='accepted';return true;},
+    accept(call){if(phase!=='available')return false;if(call)config=call;attempt=onResult?Array.from(globalThis.crypto.getRandomValues(new Uint32Array(4)),part=>part.toString(16).padStart(8,'0')).join(''):null;phase='accepted';return true;},
     missing,
     canDeploy(c){return phase==='accepted'&&c.driving&&!c.busy&&c.health>0&&c.vehicle&&!c.vehicle.destroyed&&stopped(c.vehicle,2)&&missing(c.loadout).length===0;},
     deploy(c){if(!api.canDeploy(c))return false;phase='responding';return true;},

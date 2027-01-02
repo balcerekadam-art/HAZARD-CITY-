@@ -23,6 +23,7 @@ export function createInput(reset,interact,inventory) {
   };
   const clear=()=>{keyboard.clear();pointers.clear();refresh();};
   window.addEventListener('keydown',e=>{
+    if(e.target?.matches?.('input, select, textarea, [contenteditable=true]'))return;
     if(e.code==='KeyF'&&!e.repeat&&!paceButton.hidden)cycle();
     if(keys[e.code]){e.preventDefault();keyboard.add(e.code);refresh();}
     if(e.code==='KeyE'&&!e.repeat){e.preventDefault();clear();interact();}
