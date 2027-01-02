@@ -39,3 +39,9 @@ Integration review: the Codex branch initially failed browser QA at the spray as
 Experimental branch `experiment/rescue-015` is based on main at `6e16593` (BUILD 014). Dispatch takes a list of JSON definitions, from which the player selects a call before accepting it. Definitions share the preparation and arrival flow. Fire missions continue through suppression. Rescue missions track searching, carrying, safe arrival and report submission. A new call reuses session equipment. The game records the current incident and latest report in memory.
 
 Browser QA uses controlled spawn, traffic and equipment fixtures. Rescue graphics use a Phaser circle and the existing world/minimap marker. Carrying does not adjust movement physics. Next field check is a full response from the station on a physical iPad, including loading the radio and using the touch interaction button.
+
+## BUILD 016 — Career foundation
+
+Based on main at `2d08736` (BUILD 015). Dispatch sends one final outcome per accepted incident to the separate career ledger. Each attempt has a unique ID. XP, PLN and statistics are derived from recorded outcomes; the reward amounts in old records survive balancing changes. A versioned JSON profile is stored in browser local storage. Invalid imports and loads preserve the current profile. If storage is unavailable, the current career can still be exported. A mission in progress remains session-only.
+
+Node tests cover progression, deduplication, persistence, invalid saves and storage failure. Chromium checks the existing gameplay scenarios and completes a rescue before verifying the career UI, reset, reload, export, confirmation and import. Next field check is the career panel and backup flow on physical iPad Safari.
