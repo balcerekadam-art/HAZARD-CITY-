@@ -1,7 +1,39 @@
 {
-  "levels": [0, 100, 250, 500, 1000],
+  "levels": [
+    0,
+    100,
+    250,
+    500,
+    1000
+  ],
   "rewards": {
-    "first-fire": {"xp": 120, "pln": 450},
-    "courtyard-rescue": {"xp": 100, "pln": 350}
+    "first-fire": {
+      "xp": 120,
+      "pln": 450
+    },
+    "courtyard-rescue": {
+      "xp": 100,
+      "pln": 350
+    },
+    "villainov-call": {
+      "xp": 100,
+      "pln": 350
+    },
+    "bottom-call": {
+      "xp": 110,
+      "pln": 400
+    },
+    "ironworks-call": {
+      "xp": 110,
+      "pln": 400
+    },
+    "pig-call": {
+      "xp": 100,
+      "pln": 350
+    },
+    "leak-call": {
+      "xp": 100,
+      "pln": 350
+    }
   }
 }

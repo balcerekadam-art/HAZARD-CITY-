@@ -104,3 +104,11 @@ Open **Career** in the top bar to edit your player name and view your level, XP,
 Career progress saves locally when a call ends. **Save locally** stores edits immediately and **Load local save** restores the last save. **Export JSON** downloads a backup. **Import JSON** replaces the current profile with a valid backup and saves it locally. **New career** asks for confirmation before replacing progress. The vehicle reset leaves the career intact.
 
 Level thresholds and mission rewards are editable in `data/career/progression.json`. Saves are specific to the browser and site. Export a backup before clearing site data or switching browsers.
+
+## BUILD 017 — Hazardovice expansion
+
+Drive east from **The Heart** to **The Villainov** and **The Bottom**. Across the southern roads are **The Ironworks**, **The Pig District** and **The Leak**, from west to east. The top bar changes with your district, and the minimap shows the whole city, district boundaries and active incident marker. The original fire station remains in The Heart.
+
+DISPATCH offers seven incidents. The new calls are Estate Rescue, Housing Yard Fire, Workshop Fire, Farmyard Rescue and Quayside Rescue. The equipment requirements appear before departure.
+
+Keep the original neighbourhood in `data/maps/the-heart.json` and edit the expansion in `data/maps/hazardovice.json`. Its shared layout defines roads, junctions, route corners, parking and arrival points. Each district specifies its grid cell, buildings, surfaces, trees and incident in local coordinates. The map builder translates them into world coordinates. Career rewards are keyed by mission ID in `data/career/progression.json`.

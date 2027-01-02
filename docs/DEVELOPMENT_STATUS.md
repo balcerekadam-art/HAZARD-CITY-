@@ -45,3 +45,9 @@ Browser QA uses controlled spawn, traffic and equipment fixtures. Rescue graphic
 Based on main at `2d08736` (BUILD 015). Dispatch sends one final outcome per accepted incident to the separate career ledger. Each attempt has a unique ID. XP, PLN and statistics are derived from recorded outcomes; the reward amounts in old records survive balancing changes. A versioned JSON profile is stored in browser local storage. Invalid imports and loads preserve the current profile. If storage is unavailable, the current career can still be exported. A mission in progress remains session-only.
 
 Node tests cover progression, deduplication, persistence, invalid saves and storage failure. Chromium checks the existing gameplay scenarios and completes a rescue before verifying the career UI, reset, reload, export, confirmation and import. Next field check is the career panel and backup flow on physical iPad Safari.
+
+## BUILD 017 — Hazardovice expansion
+
+Based on BUILD 016 main at `7587e68`. The continuous map grows from 2,200 × 1,600 to 6,600 × 3,200 world pixels. The Heart keeps its geometry, art, traffic and mission positions. New districts share a reusable road and traffic layout with district-local scenery and incident definitions. The expansion uses placeholder roofs and surfaces. Harbour water blocks driving and walking.
+
+Each new district uses one cached half-resolution ground canvas. The minimap background is cached, and traffic adds one civilian per district to bound simulation cost. The career save format stays at version 1. Automated tests cover connections, incident completion with published coordinates and BUILD 016 save compatibility. Chromium checks the original gameplay and crosses the eastern seam into The Villainov. Physical iPad Safari performance and a complete city tour are pending field checks.
