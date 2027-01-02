@@ -1,8 +1,10 @@
+import {createCareer} from './career.js?v=016';
+import {createCareerUI} from './career-ui.js?v=016';
 import {createDispatchUI} from './dispatch-ui.js?v=015';
 import {createLoadoutUI} from './loadout-ui.js?v=010';
 import {createInput} from './input.js?v=010';
 import {scaleMapVehicles} from './vehicle-scale.js?v=010';
-import {createGameState} from './game-state.js?v=015';
+import {createGameState} from './game-state.js?v=016';
 import {createEmergencyControls} from './emergency.js?v=010';
 const loading = document.getElementById('loading');
 try {
@@ -17,10 +19,15 @@ try {
   if(traffic.map!==map.id)throw new Error('Traffic configuration does not match the map.');
   const {InteriorScene}=await import('../scenes/interior.js?v=010');
   const loadJSON=async path=>{const r=await fetch(new URL(path,import.meta.url));if(!r.ok)throw new Error('Missing game data: '+path);return r.json();};
-  const [station,vocabulary,loadoutConfig,fireMission,rescueMission]=await Promise.all([loadJSON('../data/maps/station-01.json?v=010'),loadJSON('../data/education/station-vocab.json?v=010'),loadJSON('../data/equipment/loadout-01.json?v=010'),loadJSON('../data/missions/first-fire.json?v=014'),loadJSON('../data/missions/courtyard-rescue.json?v=015')]);
+  const [station,vocabulary,loadoutConfig,fireMission,rescueMission,progression]=await Promise.all([loadJSON('../data/maps/station-01.json?v=010'),loadJSON('../data/education/station-vocab.json?v=010'),loadJSON('../data/equipment/loadout-01.json?v=010'),loadJSON('../data/missions/first-fire.json?v=014'),loadJSON('../data/missions/courtyard-rescue.json?v=015'),loadJSON('../data/career/progression.json?v=016')]);
   const missionConfig=[fireMission,rescueMission];
   if(missionConfig.some(m=>m.map!==map.id))throw new Error("Dispatch map mismatch.");
-  const shared=createGameState(loadoutConfig,missionConfig);const loadoutUI=createLoadoutUI(shared,vocabulary);let scene,interior;
+  const career=createCareer(progression,{
+    getItem:key=>window.localStorage.getItem(key),
+    setItem:(key,value)=>window.localStorage.setItem(key,value)
+  });
+  career.load();
+  const shared=createGameState(loadoutConfig,missionConfig,career.record);const loadoutUI=createLoadoutUI(shared,vocabulary);let scene,interior;
   const input = createInput(()=>interior?.active?interior.resetTest():scene?.resetVehicle(),()=>{if(dispatchUI.active)dispatchUI.close();else if(loadoutUI.active)loadoutUI.close();else if(interior?.active)interior.toggleInteraction();else scene?.toggleInteraction();},()=>{if(dispatchUI.active)dispatchUI.close();else if(interior?.active)interior.toggleInventory();else scene?.toggleInventory();});
   const emergency=createEmergencyControls();
   document.getElementById("restart-person").addEventListener("click",()=>{input.clear();interior?.active?interior.resetTest():scene?.resetVehicle();});
@@ -29,6 +36,7 @@ try {
   scene.loadoutUI=interior.loadoutUI=loadoutUI;
   const context=()=>({blocks:map.blocks,person:interior.active?null:scene.pedestrian,dimensions:scene.config,spray:scene.spray&&!dispatchUI.active,ready:!!scene.ready,driving:!interior.active&&scene.mode==='driving',busy:!!(scene.transition||scene.enteringInterior&&!interior.active||interior.active&&interior.exiting||loadoutUI.active||interior.active&&interior.openItem),vehicle:scene.v,health:shared.health.value,loadout:shared.loadout});
   const dispatchUI=createDispatchUI(shared,context,input.clear);
+  createCareerUI(career,()=>!dispatchUI.active&&!context().busy,input.clear);
   scene.dispatchUI=interior.dispatchUI=dispatchUI;
   scene.dispatchContext=interior.dispatchContext=context;
   const game = new Phaser.Game({
@@ -39,7 +47,7 @@ try {
     scene:[scene,interior],audio:{noAudio:true}
   });
   // Read-only snapshot for automated engine diagnostics.
-  window.hazardCity = Object.freeze({snapshot:()=>({...scene.snapshot(),interior:interior.snapshot(),progress:shared.snapshot(),health:shared.health.value,loadout:shared.loadout.snapshot(),dispatch:shared.dispatch.snapshot()})});
+  window.hazardCity = Object.freeze({snapshot:()=>({...scene.snapshot(),interior:interior.snapshot(),progress:shared.snapshot(),health:shared.health.value,loadout:shared.loadout.snapshot(),dispatch:shared.dispatch.snapshot(),career:career.snapshot()})});
   new ResizeObserver(()=>game.scale.refresh()).observe(document.getElementById('game'));
 } catch (error) {
   console.error(error);

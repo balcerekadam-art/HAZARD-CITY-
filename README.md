@@ -96,3 +96,11 @@ The panel counts flames and hot spots separately. Smoke fades as zones cool. Zon
 Open DISPATCH while stopped. Select **First fire** or **Courtyard rescue**, then ACCEPT CALL. For Courtyard rescue, load the radio into Unit 01, board and select RESPOND. Drive to the amber arrival ring and stop. Exit the cab and follow the CASUALTY marker. Use E or the interaction button to pick up the casualty, then walk to the SAFE AREA and use the same control to put them down. Open DISPATCH and select SUBMIT REPORT. NEW CALL returns to mission selection. If Unit 01 is disabled or the firefighter is incapacitated, open DISPATCH for the failure report and use Reset to restore the crew and vehicle.
 
 Mission locations, equipment requirements and report text are editable in `data/missions/first-fire.json` and `data/missions/courtyard-rescue.json`. These rescue mechanics are fictional gameplay.
+
+## BUILD 016 — Career
+
+Open **Career** in the top bar to edit your player name and view your level, XP, PLN balance and incident history. Each completed call earns the configured reward once. A replay counts as a new call. Failed calls appear in the history without payment. For Courtyard Rescue, the reward is recorded when the report is submitted.
+
+Career progress saves locally when a call ends. **Save locally** stores edits immediately and **Load local save** restores the last save. **Export JSON** downloads a backup. **Import JSON** replaces the current profile with a valid backup and saves it locally. **New career** asks for confirmation before replacing progress. The vehicle reset leaves the career intact.
+
+Level thresholds and mission rewards are editable in `data/career/progression.json`. Saves are specific to the browser and site. Export a backup before clearing site data or switching browsers.

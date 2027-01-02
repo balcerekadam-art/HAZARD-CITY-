@@ -1,0 +1,7 @@
+{
+  "levels": [0, 100, 250, 500, 1000],
+  "rewards": {
+    "first-fire": {"xp": 120, "pln": 450},
+    "courtyard-rescue": {"xp": 100, "pln": 350}
+  }
+}

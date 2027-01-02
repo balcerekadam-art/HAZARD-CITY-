@@ -1,13 +1,14 @@
 import {createFire} from './fire.js?v=014';
 // Session state for editable fictional incidents.
-export function createDispatch(definitions=null){
+export function createDispatch(definitions=null,onResult=null){
   const missions=Array.isArray(definitions)?definitions:definitions?[definitions]:[];
   let config=missions[0];
-  let rescue;
+  let rescue,attempt;
   const within=({x,y},target)=>Math.hypot(x-target.x,y-target.y)<=target.radius;
   function finish(c,details={}){
     phase='complete';
     report={elapsed,condition:Math.round(c.vehicle.health),health:Math.round(c.health),message:config.report,...details};
+    onResult?.(attempt,config,phase);
   }
   let phase,elapsed,report,fire;
   const active=()=>phase==='accepted'||phase==='responding'||phase==='onscene'||phase==='reporting';
@@ -41,11 +42,11 @@ export function createDispatch(definitions=null){
     },
     get fire(){return phase==='onscene'?fire:null;},
     reset(){fire=null;rescue=null;phase=config?'available':'inactive';elapsed=0;report=null;},
-    accept(){if(phase!=='available')return false;phase='accepted';return true;},
+    accept(){if(phase!=='available')return false;attempt=onResult?globalThis.crypto.randomUUID():null;phase='accepted';return true;},
     missing,
     canDeploy(c){return phase==='accepted'&&c.driving&&!c.busy&&c.health>0&&c.vehicle&&!c.vehicle.destroyed&&stopped(c.vehicle,2)&&missing(c.loadout).length===0;},
     deploy(c){if(!api.canDeploy(c))return false;phase='responding';return true;},
-    fail(reason){if(!active())return false;phase='failed';report={reason,elapsed};return true;},
+    fail(reason){if(!active())return false;phase='failed';report={reason,elapsed};onResult?.(attempt,config,phase);return true;},
     step(dt,c){
       if(!active())return;
       if(c.health<=0||c.vehicle?.destroyed){api.fail(c.health<=0?'Firefighter incapacitated':'Unit 01 disabled');return;}
